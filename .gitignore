@@ -1,0 +1,10 @@
+# Ambiente e cache Python
+.venv/
+__pycache__/
+*.pyc
+
+# Configurações privadas
+.env
+
+# Modelos locais
+models/
