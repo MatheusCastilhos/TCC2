@@ -1,26 +1,18 @@
-# TCC2 — Simulador de anamnese com LLM local
+# TCC2 — Simulador de anamnese com paciente e tutor locais
 
-Protótipo educacional em Python para simular entrevistas clínicas com pacientes fictícios, utilizando um modelo de linguagem executado localmente pelo Ollama.
+Protótipo educacional em Python para praticar anamnese com um paciente fictício e receber uma avaliação da entrevista. O entrevistador conversa pelo terminal, registra sua hipótese diagnóstica e recebe um relatório em PDF.
 
-A implementação atual utiliza um caso sintético fixo de doença arterial obstrutiva periférica (DAOP). O projeto está em desenvolvimento, com foco na representação do paciente, registro das sessões e coleta de métricas de execução.
+A versão atual utiliza um caso sintético fixo de doença arterial obstrutiva periférica (DAOP). O paciente e o tutor usam o mesmo modelo local pelo Ollama, com instruções e contextos próprios. O projeto registra as conversas e mede o desempenho das duas etapas.
 
-## Funcionalidades implementadas
+## Como funciona uma sessão
 
-- Chat contínuo pelo terminal.
-- Carregamento do modelo antes de liberar a entrevista.
-- Histórico da conversa mantido em memória durante a sessão.
-- Montagem do system prompt a partir de regras e dados estruturados do caso.
-- Remoção do diagnóstico de referência dos dados enviados à persona do paciente.
-- Regras de linguagem, revelação de informações e interação definidas no prompt.
-- Criação automática de pastas numeradas para as sessões.
-- Salvamento do prontuário completo usado em cada sessão.
-- Registro das mensagens do usuário e do paciente com data e horário.
-- Exportação das métricas de cada chamada em CSV.
-- Coleta de utilização de CPU e GPU e de memória RAM e VRAM.
-- Logs de inicialização, configuração, falhas e encerramento.
-- Encerramento por `/sair`, Ctrl+C ou fim da entrada, com tentativa de descarregar o modelo.
+1. **Preparação do caso.** A aplicação lê o prontuário sintético, cria uma pasta numerada em `registros/` e salva nela o caso completo. O paciente recebe uma cópia dos dados com o campo `diagnostico_referencia` removido.
+2. **Anamnese.** O modelo é carregado antes da primeira pergunta. A cada turno, recebe as regras do paciente e o histórico da entrevista. Perguntas e respostas são gravadas em `conversa.txt`.
+3. **Diagnóstico final.** Ao digitar `/sair`, o entrevistador encerra a conversa e informa sua hipótese. Uma resposta como “não sei” também é aceita. A conclusão fica registrada separadamente das falas com o paciente.
+4. **Avaliação.** O tutor recebe o prontuário completo, a transcrição com os participantes identificados e o diagnóstico informado pelo entrevistador. Ele produz uma devolutiva estruturada em uma única chamada ao modelo.
+5. **Relatório.** A aplicação valida a estrutura da resposta com Pydantic e passa a avaliação em memória para o ReportLab. O terminal informa o caminho do `relatorio.pdf` salvo na pasta da sessão.
 
-As regras do prompt orientam o comportamento do paciente. A fidelidade das respostas aos dados do caso ainda está em avaliação.
+O relatório apresenta até dois pontos fortes, cada um acompanhado de uma evidência da entrevista, e até duas oportunidades de melhoria, cada uma com uma pergunta sugerida. A última seção avalia o diagnóstico final à luz do caso e da conversa.
 
 ## Ambiente utilizado no desenvolvimento
 
@@ -30,67 +22,18 @@ As regras do prompt orientam o comportamento do paciente. A fidelidade das respo
 | Terminal | PowerShell |
 | Python | 3.12.10 |
 | Ollama | 0.40.14 nos testes iniciais |
+| Modelo do paciente e do tutor | `qwen3:4b-instruct-2507-q4_K_M` |
 | Processador | AMD Ryzen 5 3600, 12 CPUs lógicas |
 | Memória RAM | 32 GB DDR4 |
 | GPU | NVIDIA GeForce GTX 1660 SUPER, 6 GB de VRAM |
 
-Modelo configurado:
+## Instalação e execução
 
-```text
-qwen3:4b-instruct-2507-q4_K_M
-```
+Os comandos abaixo partem da raiz do repositório. O aplicativo Ollama deve estar instalado no Windows, com o comando `ollama` disponível no `PATH`.
 
-As versões das dependências Python estão em `requirements.txt`.
+### 1. Preparar o ambiente Python
 
-O pacote Python `ollama` é o cliente da API. O aplicativo e o servidor Ollama precisam ser instalados separadamente.
-
-## Estrutura do projeto
-
-```text
-TCC2/
-├── main.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-├── dados_teste/
-│   └── daop_001.json
-├── prompts/
-│   └── persona_paciente.txt
-├── simulador/
-│   ├── __init__.py
-│   ├── contexto.py
-│   ├── chat.py
-│   ├── historico.py
-│   ├── metricas.py
-│   ├── hardware.py
-│   └── logs.py
-├── registros/
-│   └── sessao_001/
-│       ├── prontuario_oculto.json
-│       ├── conversa.txt
-│       ├── metricas.csv
-│       └── execucao.log
-├── models/
-└── .venv/
-```
-
-As pastas `.venv/`, `models/` e `registros/` são locais e estão ignoradas pelo Git.
-
-| Arquivo | Responsabilidade |
-| --- | --- |
-| `main.py` | Configura os caminhos, carrega o caso, prepara os registros e inicia o chat. |
-| `contexto.py` | Carrega as regras e o prontuário e monta o system prompt. |
-| `chat.py` | Controla a entrevista e as chamadas ao Ollama. |
-| `historico.py` | Cria a pasta da sessão, salva o prontuário e registra as mensagens. |
-| `metricas.py` | Extrai e grava as métricas no CSV. |
-| `hardware.py` | Identifica o hardware e acompanha os recursos durante as chamadas. |
-| `logs.py` | Configura e encerra o log da sessão. |
-
-## Preparação do ambiente
-
-As instruções abaixo utilizam PowerShell e pressupõem que o repositório já foi clonado.
-
-Na raiz do projeto:
+Na primeira configuração, crie o ambiente virtual e instale as dependências:
 
 ```powershell
 python -m venv .venv
@@ -98,187 +41,163 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-O comando `ollama` deve estar disponível no PATH.
+### 2. Iniciar o servidor Ollama
 
-## Servidor Ollama e download do modelo
-
-### Terminal 1: iniciar o servidor
-
-Na raiz do projeto:
+No **primeiro terminal**, configure a pasta de modelos e inicie o servidor:
 
 ```powershell
 $env:OLLAMA_MODELS = Join-Path -Path (Get-Location).Path -ChildPath "models"
 ollama serve
 ```
 
-A variável define a pasta de modelos para o servidor iniciado nesse terminal. Deve ser definida novamente ao iniciar o servidor em um novo terminal.
+Mantenha esse terminal aberto durante a sessão. A variável vale para o servidor iniciado nele. Repita a configuração ao iniciar o servidor em outro terminal. Se o aplicativo da bandeja do Windows já estiver ocupando a porta `11434`, encerre essa instância antes de iniciar o servidor manualmente.
 
-Se o aplicativo Ollama estiver rodando na bandeja do Windows, encerre essa instância antes de iniciar o servidor manualmente.
+### 3. Baixar o modelo e iniciar a entrevista
 
-Mantenha esse terminal aberto durante o uso do simulador. O fluxo atual utiliza o servidor local na porta `11434`.
-
-### Terminal 2: baixar o modelo
-
-Com o servidor ativo, execute na primeira configuração:
+No **segundo terminal**, baixe o modelo na primeira configuração:
 
 ```powershell
 ollama pull qwen3:4b-instruct-2507-q4_K_M
 ```
 
-O download usa o servidor configurado no terminal 1 e será armazenado em `models/`.
-
-## Executar o simulador
-
-No terminal 2, na raiz do projeto:
+Para iniciar uma sessão:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python main.py
 ```
 
-O programa prepara a pasta da sessão, salva o prontuário e solicita o carregamento do modelo. Quando aparecer a mensagem de chat pronto, digite as perguntas.
+Quando o chat estiver pronto, digite a primeira pergunta. Cada resposta aparece completa ao fim da chamada. Para passar à hipótese diagnóstica, digite `/sair`. Se a sessão for interrompida antes de registrar o diagnóstico, o feedback fica pendente.
 
-Linhas vazias são ignoradas. Cada resposta aparece completa após a chamada terminar; a aplicação utiliza `stream=False`.
+O servidor continua disponível após o fim da aplicação. Para encerrá-lo, pressione `Ctrl+C` no primeiro terminal.
 
-Para encerrar a entrevista:
-
-```text
-/sair
-```
-
-O programa tenta descarregar o modelo e fecha os registros. O servidor Ollama permanece aberto. Para encerrá-lo, pressione Ctrl+C no terminal 1.
-
-O carregamento inicial do modelo não processa o system prompt. Por isso, a primeira pergunta ainda pode levar mais tempo para responder.
-
-## Caso e contexto do paciente
-
-O caso atual está em:
+## Organização do projeto
 
 ```text
-dados_teste/daop_001.json
+TCC2/
+├── main.py
+├── scripts/
+│   ├── __init__.py
+│   ├── pipeline.py
+│   ├── inferencia.py
+│   ├── simulador/
+│   │   ├── __init__.py
+│   │   ├── contexto.py
+│   │   ├── chat.py
+│   │   ├── historico.py
+│   │   ├── metricas.py
+│   │   ├── hardware.py
+│   │   └── logs.py
+│   └── feedback/
+│       ├── __init__.py
+│       ├── avaliacao.py
+│       ├── tutor.py
+│       └── relatorio.py
+├── prompts/
+│   ├── persona_paciente.txt
+│   └── feedback_tutor.txt
+├── dados_teste/
+│   └── daop_001.json
+├── registros/
+├── models/
+├── .venv/
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
-O prontuário contém identidade, diagnóstico de referência, sintomas, antecedentes, medicamentos, hábitos, características psicossociais e parâmetros iniciais de interação.
-
-O processamento segue esta lógica:
-
-1. Carregar o prontuário completo.
-2. Criar uma cópia e remover `diagnostico_referencia`.
-3. Combinar essa cópia com as regras de `persona_paciente.txt`.
-4. Enviar o resultado como mensagem de sistema.
-5. Salvar o prontuário completo na pasta da sessão.
-
-O prontuário original permanece disponível para análise e para o futuro tutor. A persona do paciente recebe a versão filtrada.
-
-Atualmente, novas sessões utilizam o mesmo caso fixo. A geração combinatória ainda será implementada.
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `main.py` | Ponto de entrada. Chama `executar_sessao()`. |
+| `scripts/pipeline.py` | Configura o modelo e os caminhos. Coordena a entrevista, a avaliação e a entrega do PDF. |
+| `scripts/inferencia.py` | Executa as chamadas ao Ollama e coordena a medição de tempo e hardware para paciente e tutor. |
+| `scripts/simulador/contexto.py` | Carrega o prontuário e os prompts. Prepara os dados que a persona do paciente pode usar. |
+| `scripts/simulador/chat.py` | Conduz a entrevista, mantém o histórico em memória e solicita o diagnóstico final. |
+| `scripts/simulador/historico.py` | Cria a pasta da sessão, preserva o caso e grava as falas com horário e participante. |
+| `scripts/simulador/metricas.py` | Extrai as métricas da resposta do Ollama e escreve o CSV. |
+| `scripts/simulador/hardware.py` | Acompanha CPU, RAM, GPU e VRAM durante as chamadas. |
+| `scripts/simulador/logs.py` | Configura e fecha o arquivo de log. |
+| `scripts/feedback/avaliacao.py` | Lê os registros da sessão e monta as mensagens do tutor. |
+| `scripts/feedback/tutor.py` | Define a estrutura do feedback, chama o modelo e valida a resposta. |
+| `scripts/feedback/relatorio.py` | Gera o PDF a partir do feedback validado. |
 
 ## Registros das sessões
 
-As pastas seguem o padrão:
+Uma sessão concluída produz cinco arquivos:
 
 ```text
-sessao_001
-sessao_002
-sessao_003
+registros/sessao_001/
+├── prontuario_oculto.json
+├── conversa.txt
+├── metricas.csv
+├── execucao.log
+└── relatorio.pdf
 ```
-
-O próximo número é calculado a partir das pastas existentes em `registros/`.
-
-Cada sessão possui:
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `prontuario_oculto.json` | Cópia completa do caso, incluindo o diagnóstico de referência, salva antes de iniciar o chat. |
-| `conversa.txt` | Identificação da sessão e mensagens do usuário e do paciente com data e horário. |
-| `metricas.csv` | Uma linha por chamada ao Ollama. |
-| `execucao.log` | Eventos da sessão, informações do hardware, configuração da coleta e falhas. |
+| `prontuario_oculto.json` | Cópia integral do caso utilizado, incluindo o diagnóstico de referência. |
+| `conversa.txt` | Identificação da sessão, modelo, caso, falas com data e horário e diagnóstico final do entrevistador. |
+| `metricas.csv` | Uma linha por chamada ao Ollama, incluindo a avaliação do tutor. |
+| `execucao.log` | Configuração do hardware, eventos da anamnese, coleta por etapa, validação da avaliação e eventuais falhas. |
+| `relatorio.pdf` | Devolutiva entregue ao entrevistador. |
 
-Os registros permanecem no armazenamento local e não são enviados ao GitHub.
+A numeração é local e segue as pastas existentes em `registros/`. O Git ignora `registros/`, `models/` e `.venv/`.
 
-## Métricas de execução
+## Métricas e interpretação
 
-O CSV utiliza:
+O paciente e o tutor utilizam a mesma função de inferência. O campo `etapa` identifica o trabalho realizado:
 
-- Separador `;`.
-- Vírgula como separador decimal.
-- Codificação UTF-8 com BOM.
-- Células vazias para valores indisponíveis.
+| Etapa | O que foi medido |
+| --- | --- |
+| `carregamento_modelo` | Solicitação de carregamento antes da entrevista. |
+| `resposta_modelo` | Resposta do paciente a uma pergunta, identificada pelo número do turno. |
+| `descarregamento_modelo` | Solicitação de liberação do modelo ao encerrar a anamnese. |
+| `feedback_tutor` | Chamada única para avaliar a entrevista completa. |
 
-São registradas as chamadas de carregamento, respostas da entrevista e descarregamento.
+Na configuração atual, o modelo permanece carregado entre os turnos do paciente. Ao encerrar a anamnese, a aplicação solicita seu descarregamento. O tutor faz uma nova chamada com seu próprio contexto e solicita a liberação do modelo ao final. Esse fluxo serve de referência para uma futura comparação com o modelo mantido em memória entre as etapas.
+
+### Campos do CSV
+
+O arquivo utiliza UTF-8 com BOM, ponto e vírgula como delimitador e vírgula decimal. Valores indisponíveis ficam com a célula vazia.
 
 | Campo | Significado |
 | --- | --- |
-| `sessao` | Nome da pasta da sessão. |
-| `horario` | Data e horário de gravação das métricas. |
-| `modelo` | Modelo informado na resposta ou solicitado pela aplicação. |
-| `etapa` | Carregamento, resposta ou descarregamento. |
-| `turno` | Número da pergunta; vazio fora dos turnos da entrevista. |
-| `status` | Resultado da chamada: sucesso, erro ou interrompido. |
+| `sessao`, `horario`, `modelo` | Identificação da sessão, horário de gravação e modelo utilizado. |
+| `etapa`, `turno`, `status` | Etapa, turno quando aplicável e resultado da chamada. |
 | `duracao_cliente_s` | Tempo da chamada à API medido pelo cliente Python. |
-| `tokens_entrada` | Quantidade de tokens de entrada informada pelo Ollama. |
-| `tokens_saida` | Quantidade de tokens gerados informada pelo Ollama. |
-| `duracao_processamento_entrada_s` | Tempo de processamento da entrada, convertido para segundos. |
-| `duracao_geracao_s` | Tempo de geração, convertido para segundos. |
+| `duracao_carregamento_s` | Tempo de carregamento informado pelo Ollama para a chamada, quando disponível. |
+| `tokens_entrada`, `tokens_saida` | Quantidades de tokens de entrada e de saída informadas pelo modelo. |
+| `duracao_processamento_entrada_s` | Tempo de processamento da entrada informado pelo Ollama. |
+| `duracao_geracao_s` | Tempo de geração da saída informado pelo Ollama. |
 | `tokens_gerados_por_segundo` | Tokens de saída divididos pelo tempo de geração. |
 | `motivo_encerramento` | Motivo de conclusão informado pelo Ollama. |
-| `gpu_uso_medio_pct` | Média das leituras de utilização da GPU. |
-| `vram_max_mib` | Maior ocupação de VRAM observada durante a coleta. |
-| `cpu_ollama_medio_pct` | Utilização média estimada de CPU dos processos do Ollama. |
-| `ram_ollama_max_mib` | Maior soma de RAM residente observada nesses processos. |
+| `gpu_uso_medio_pct` | Média das amostras de utilização da GPU. |
+| `vram_max_mib` | Maior ocupação de VRAM observada na placa durante a coleta. |
+| `cpu_ollama_medio_pct` | Uso médio de CPU do servidor Ollama e de seus processos descendentes, normalizado pela capacidade lógica total. |
+| `ram_ollama_max_mib` | Maior soma observada de memória residente desses processos, em MiB. |
 
-`duracao_cliente_s` exclui a preparação e o encerramento do coletor e a gravação dos arquivos. A janela de coleta de hardware é ligeiramente diferente e sua duração aparece no log.
+`duracao_cliente_s` inclui a espera pela chamada ao Ollama. Somar o tempo de carregamento ou geração a esse valor contaria parte da espera duas vezes. A preparação e o encerramento do coletor ficam fora desse cronômetro. Já `duracao_anamnese_s`, registrado no log, inclui o tempo que o entrevistador passa lendo e digitando.
 
-A duração total da sessão inclui o tempo gasto pelo usuário para ler e digitar.
+O carregamento inicial prepara o modelo. O processamento do prompt do paciente ocorre na primeira pergunta, que pode levar mais tempo que os turnos seguintes. O status `sucesso` indica que a chamada à API foi concluída. A validação da estrutura do feedback ocorre em uma etapa posterior e aparece no log.
 
-O status `sucesso` representa o resultado da chamada à API; não avalia a correção da resposta nem garante que todas as métricas de hardware estejam disponíveis.
+### Escopo da coleta de hardware
 
-## Coleta de hardware
+- O intervalo de coleta é de 0,2 segundo, configurado por `INTERVALO_COLETA_S` em `scripts/inferencia.py`.
+- CPU e RAM abrangem o servidor Ollama e seus descendentes. Em um processador com 12 CPUs lógicas, um núcleo lógico ocupado durante toda a chamada corresponde a aproximadamente 8,33% da capacidade total. A soma das memórias residentes pode contar páginas compartilhadas mais de uma vez.
+- GPU e VRAM são coletadas via NVML para a placa de índice `0`. As leituras incluem o uso da placa por outros programas.
+- A média de utilização da GPU exige pelo menos um segundo de coleta e duas amostras periódicas. Uma célula vazia pode indicar que a chamada foi curta demais.
+- Os máximos de RAM e VRAM são os maiores valores observados por amostragem. Falhas de coleta são registradas no log.
 
-O intervalo configurado entre leituras é de `0.2` segundo, definido por `INTERVALO_COLETA_S` em `chat.py`.
+## Estado de validação e próximos experimentos
 
-### CPU e RAM
+A pipeline foi exercitada de ponta a ponta com o caso sintético de DAOP. Em uma sessão manual, o sistema registrou 13 turnos, recebeu o diagnóstico final, mediu a chamada do tutor e gerou o relatório em PDF. Essa execução verifica a integração dos componentes. A qualidade clínica do feedback e a eficácia educacional continuam em avaliação.
 
-São acompanhados o processo servidor Ollama e seus descendentes.
+Os próximos experimentos incluem:
 
-- A utilização de CPU é normalizada pela capacidade total das CPUs lógicas.
-- No ambiente com 12 CPUs lógicas, um núcleo lógico totalmente ocupado corresponde a aproximadamente 8,33%.
-- A RAM representa a soma de RSS dos processos, em MiB.
-- A soma de RSS pode contar páginas compartilhadas mais de uma vez.
+- **Fidelidade do paciente.** Verificar se preserva a pessoa, a quantidade e o significado temporal dos fatos. Um exemplo observado foi relatar “há 55 anos” quando o caso dizia “aos 55 anos”.
+- **Fundamentação do tutor.** Verificar se cada elogio ou crítica pode ser sustentado por uma fala da entrevista. Em teste manual, o tutor atribuiu à conversa uma informação disponível apenas no prontuário oculto.
+- **Desempenho.** Repetir a avaliação da mesma transcrição para comparar configurações, incluindo o descarregamento atual e a permanência do modelo em memória entre os dois papéis.
+- **Entrevistas longas.** Avaliar a preservação de informações do início e do fim da conversa à medida que a entrada se aproxima da janela de contexto.
 
-### GPU e VRAM
-
-A coleta utiliza NVML e acompanha a GPU de índice `0`.
-
-- Os valores representam a placa inteira, incluindo outras aplicações.
-- A média de GPU é registrada somente com pelo menos um segundo de coleta e duas amostras periódicas.
-- A VRAM representa o maior valor observado durante a janela.
-- O pico de VRAM no descarregamento não representa a memória restante depois que o modelo foi descarregado.
-
-Os máximos são valores observados por amostragem. Janelas muito curtas exigem cuidado na interpretação dos percentuais.
-
-Falhas de coleta ficam no log e podem deixar os quatro campos de hardware vazios, permitindo que a entrevista continue.
-
-## Configuração
-
-Os principais pontos de configuração são:
-
-- `main.py`: modelo, pasta de registros, caminho do caso e caminho do prompt.
-- `prompts/persona_paciente.txt`: regras de representação e interação.
-- `dados_teste/daop_001.json`: fatos do caso utilizado nos testes.
-- `simulador/chat.py`: intervalo da coleta de hardware.
-
-Temperatura, semente de geração e tamanho da janela de contexto não são fixados pelo código atual; são utilizados os valores definidos pelo modelo ou servidor.
-
-## Limitações e próximas etapas
-
-O estado atual corresponde a um protótipo com testes manuais.
-
-- A fidelidade ao prontuário ainda precisa ser avaliada sistematicamente.
-- O histórico é mantido durante a execução; não há retomada automática de sessões.
-- O histórico enviado está sujeito à janela de contexto do servidor.
-- A coleta atual não constitui um benchmark controlado nem isola outras cargas da máquina.
-- O monitoramento de GPU utiliza NVML da NVIDIA.
-- A numeração das sessões é local à pasta de registros.
-- A aplicação ainda não possui interface web.
-- O gerador combinatório, o tutor socrático e a integração com diretrizes clínicas, RAG ou banco de dados ainda não foram implementados.
-- Não há validação clínica ou de eficácia educacional.
+O caso de teste e os prompts podem ser alterados em `dados_teste/` e `prompts/`. A seleção do modelo e dos caminhos fica em `scripts/pipeline.py`. Temperatura, semente e tamanho de contexto seguem as configurações do modelo ou do servidor. A geração combinatória de casos e a interface web permanecem como etapas futuras.
