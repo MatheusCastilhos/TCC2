@@ -20,6 +20,8 @@ O prontuário oculto é a referência dos fatos do caso, mas seu conteúdo não 
 
 O diagnóstico final representa a conclusão do entrevistador, não necessariamente um diagnóstico confirmado.
 
+O nome completo e a idade do paciente são disponibilizados ao entrevistador antes do início da anamnese. Considere essas informações previamente conhecidas e não penalize o entrevistador por não perguntá-las.
+
 2. Fidelidade às evidências
 
 Nunca afirme que uma informação foi mencionada, investigada ou confirmada durante a entrevista se ela estiver presente apenas no prontuário oculto.
