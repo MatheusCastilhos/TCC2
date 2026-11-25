@@ -1,0 +1,81 @@
+{
+  "versao": 1,
+  "nota_metodologica": "Os valores são opções sintéticas para variar os casos de ensino. As frequências de sorteio e as quantidades não representam estimativas populacionais.",
+    "observacao": "Para a próxima revisão: considerar anos de tabagismo e quantidade de bebida por ocasião. O Vigitel fundamenta as perguntas sobre tipo, frequência e duração do exercício e sobre consumo semanal de frutas e hortaliças. A frequência semanal de ultraprocessados é uma simplificação do simulador. Para sono, priorizar horas por noite.",
+  "habitos": [
+    {
+      "id": "tabagismo",
+      "nome": "Tabagismo",
+      "perfis": [
+        {
+          "situacao": "nunca_fumou"
+        },
+        {
+          "situacao": "fumante_atual",
+          "opcoes": {
+            "cigarros_por_dia": [3, 5, 10, 20]
+          }
+        },
+        {
+          "situacao": "ex_fumante",
+          "opcoes": {
+            "cigarros_por_dia_quando_fumava": [3, 5, 10, 20],
+            "meses_desde_que_parou": [3, 6, 12, 24]
+          }
+        }
+      ]
+    },
+    {
+      "id": "alcool",
+      "nome": "Consumo de álcool",
+      "perfis": [
+        {
+          "situacao": "nao_consume_atualmente"
+        },
+        {
+          "situacao": "consome_atualmente",
+          "opcoes": {
+            "bebida_habitual": ["cerveja", "vinho"],
+            "ocasioes_por_mes": [1, 2, 4, 8]
+          }
+        }
+      ]
+    },
+    {
+      "id": "atividade_fisica",
+      "nome": "Atividade física no tempo livre",
+      "perfis": [
+        {
+          "situacao": "nao_pratica_exercicio_regular"
+        },
+        {
+          "situacao": "pratica_exercicio_regular",
+          "opcoes": {
+            "atividade_habitual": ["caminhada", "bicicleta", "musculação"],
+            "dias_por_semana": [1, 2, 3, 5],
+            "minutos_por_sessao": [15, 30, 45, 60]
+          }
+        }
+      ]
+    },
+    {
+      "id": "alimentacao",
+      "nome": "Alimentação",
+      "opcoes": {
+        "refeicoes_por_dia": [2, 3, 4, 5],
+        "frutas_dias_por_semana": [0, 2, 4, 7],
+        "verduras_legumes_dias_por_semana": [0, 2, 4, 7],
+        "ultraprocessados_dias_por_semana": [0, 2, 4, 7]
+      }
+    },
+    {
+      "id": "sono",
+      "nome": "Sono",
+      "opcoes": {
+        "horas_por_noite": [5, 6, 7, 8, 9],
+        "dificuldade_para_adormecer": [true, false],
+        "despertares_por_noite": [0, 1, 2, 3]
+      }
+    }
+  ]
+}

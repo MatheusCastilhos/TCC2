@@ -1,0 +1,30 @@
+{
+  "versao": 1,
+  "nota_metodologica": "Catálogo inicial de exemplos sintéticos de uso atual de medicamentos para treinamento de anamnese. As associações orientam a geração dos casos e não representam recomendações de tratamento.",
+
+  "estados_uso_atual": {
+    "relatado": "O paciente relata usar pelo menos um medicamento atualmente.",
+    "negado": "O paciente afirma que não usa medicamentos atualmente.",
+    "desconhecido": "O paciente não consegue informar se usa medicamentos atualmente."
+  },
+
+  "medicamentos": [
+    {
+      "id": "losartana",
+      "nome": "losartana",
+      "finalidade_relatada": "controlar a pressão",
+      "requer_antecedente": "hipertensao_arterial"
+    },
+    {
+      "id": "metformina",
+      "nome": "metformina",
+      "finalidade_relatada": "controlar o diabetes",
+      "requer_antecedente": "diabetes_mellitus"
+    },
+    {
+      "id": "anticoncepcional_oral",
+      "classe_relatada": "anticoncepcional oral",
+      "finalidade_relatada": "contracepção"
+    }
+  ]
+}

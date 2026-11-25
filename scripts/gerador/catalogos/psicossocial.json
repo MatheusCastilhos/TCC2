@@ -1,0 +1,112 @@
+{
+  "versao": 1,
+  "nota_metodologica": "As opções representam perfis sintéticos para simulação educacional. Abertura e confiança iniciais são sorteadas independentemente de renda, escolaridade, trabalho e moradia. A escala de interação foi definida para o protótipo.",
+  "psicossocial": {
+    "escolaridade": [
+      "sem instrução formal",
+      "ensino fundamental incompleto",
+      "ensino fundamental completo",
+      "ensino médio incompleto",
+      "ensino médio completo",
+      "ensino superior incompleto",
+      "ensino superior completo",
+      "pós-graduação completa"
+    ],
+    "zona_de_moradia": [
+      "urbana",
+      "rural"
+    ],
+    "renda_pessoal_mensal": {
+      "unidade": "salário mínimo",
+      "faixas": [
+        "sem renda pessoal",
+        "até 1 salário mínimo",
+        "mais de 1 até 2 salários mínimos",
+        "mais de 2 até 5 salários mínimos",
+        "mais de 5 salários mínimos"
+      ]
+    },
+    "trabalho": {
+      "situacoes": [
+        "exerce atividade remunerada",
+        "está procurando trabalho",
+        "dedica-se ao trabalho doméstico não remunerado",
+        "estuda e não exerce atividade remunerada",
+        "está aposentado e não exerce atividade remunerada"
+      ],
+      "ocupacoes_remuneradas": [
+        {
+          "ocupacao": "manutenção predial",
+          "modalidades": ["presencial"],
+          "rotina": "alterna períodos em pé e deslocamentos a pé"
+        },
+        {
+          "ocupacao": "atendimento em comércio",
+          "modalidades": ["presencial"],
+          "rotina": "passa boa parte do expediente em pé"
+        },
+        {
+          "ocupacao": "assistente administrativo",
+          "modalidades": ["presencial", "híbrida", "remota"],
+          "rotina": "passa boa parte do expediente sentado"
+        },
+        {
+          "ocupacao": "motorista",
+          "modalidades": ["presencial"],
+          "rotina": "passa períodos prolongados sentado ao dirigir"
+        },
+        {
+          "ocupacao": "trabalho agrícola",
+          "modalidades": ["presencial"],
+          "rotina": "realiza tarefas com esforço físico e deslocamentos a pé"
+        }
+      ]
+    }
+  },
+  "interacao": {
+    "abertura_inicial": [
+      {
+        "valor": 1,
+        "descricao": "Responde brevemente ao que foi perguntado e espera a próxima pergunta."
+      },
+      {
+        "valor": 2,
+        "descricao": "Dá respostas curtas e acrescenta detalhes quando recebe uma pergunta de seguimento."
+      },
+      {
+        "valor": 3,
+        "descricao": "Responde à pergunta e costuma oferecer um detalhe relacionado."
+      },
+      {
+        "valor": 4,
+        "descricao": "Desenvolve as respostas e menciona espontaneamente informações pertinentes ao assunto."
+      },
+      {
+        "valor": 5,
+        "descricao": "Conta sua experiência com desenvoltura e toma a iniciativa de trazer detalhes relacionados ao que está sendo discutido."
+      }
+    ],
+    "confianca_inicial": [
+      {
+        "valor": 1,
+        "descricao": "Começa cauteloso com o entrevistador e pode pedir uma explicação antes de responder a perguntas pessoais."
+      },
+      {
+        "valor": 2,
+        "descricao": "Responde às perguntas habituais, mas demonstra alguma hesitação em assuntos que considera sensíveis."
+      },
+      {
+        "valor": 3,
+        "descricao": "Começa com confiança moderada e pede esclarecimento quando a finalidade de uma pergunta é pouco clara."
+      },
+      {
+        "valor": 4,
+        "descricao": "Sente-se seguro com o entrevistador desde o início e aborda assuntos pessoais quando perguntado."
+      },
+      {
+        "valor": 5,
+        "descricao": "Começa à vontade para tratar de assuntos sensíveis e expressar dúvidas ou discordâncias ao entrevistador."
+      }
+    ]
+  }
+}

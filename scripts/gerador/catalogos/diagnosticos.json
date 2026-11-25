@@ -1,0 +1,241 @@
+{
+  "versao": 1,
+  "sorteio_manifestacoes": {
+    "quantidade_minima": 1,
+    "com_reposicao": false
+  },
+  "nota_metodologica": "A quantidade varia de 1 ao total de manifestações do diagnóstico. Cada campo de opções fornece um valor. O valor null indica um detalhe não informado. Os valores de tempo e as frequências de sorteio são escolhas do simulador.",
+  "diagnosticos": [
+    {
+      "id": "varizes_sintomaticas",
+      "nome": "Varizes sintomáticas dos membros inferiores",
+      "manifestacoes": [
+        {
+          "id": "peso",
+          "categoria": "sintoma",
+          "tipo": "sensação de peso nas pernas"
+        },
+        {
+          "id": "dor",
+          "categoria": "sintoma",
+          "tipo": "dor nas pernas",
+          "opcoes": {
+            "circunstancia": [
+              null,
+              "após permanecer muito tempo em pé",
+              "após permanecer muito tempo sentado"
+            ]
+          }
+        },
+        {
+          "id": "inchaco",
+          "categoria": "sintoma",
+          "tipo": "sensação de inchaço nas pernas"
+        },
+        {
+          "id": "latejamento",
+          "categoria": "sintoma",
+          "tipo": "latejamento nas pernas"
+        },
+        {
+          "id": "coceira",
+          "categoria": "sintoma",
+          "tipo": "coceira nas pernas"
+        },
+        {
+          "id": "aperto",
+          "categoria": "sintoma",
+          "tipo": "sensação de aperto nas pernas"
+        }
+      ],
+      "referencias": [
+        {
+          "documento": "Varicose Veins II.pdf",
+          "paginas_pdf": [
+            9
+          ],
+          "doi": "10.1016/j.jvsv.2023.08.011",
+          "fundamenta": "Peso, dor, sensação de inchaço, latejamento e coceira."
+        },
+        {
+          "documento": "SBACV — Diretrizes sobre doença venosa crônica (2023).pdf",
+          "paginas_pdf": [
+            2,
+            4
+          ],
+          "doi": "10.1590/1677-5449.202300642",
+          "fundamenta": "Caráter inespecífico das queixas e descrição dos sintomas investigados no estudo de Bonn."
+        },
+        {
+          "documento": "Association of Venous Disorders with Leg Symptoms: Results from the Bonn Vein Study 1",
+          "pmid": "26141786",
+          "fundamenta": "Associação de varizes com sensação de aperto e com dor após permanecer em pé ou sentado.",
+          "doi": "10.1016/j.ejvs.2015.05.013"
+        }
+      ]
+    },
+    {
+      "id": "daop_claudicacao_intermitente",
+      "nome": "Doença arterial obstrutiva periférica com claudicação intermitente",
+      "manifestacoes": [
+        {
+          "id": "dor_ao_caminhar",
+          "categoria": "sintoma",
+          "tipo": "dor muscular ao caminhar",
+          "fixos": {
+            "alivio": "melhora em poucos minutos ao parar de caminhar"
+          },
+          "opcoes": {
+            "local": [
+              "panturrilha",
+              "região glútea"
+            ],
+            "circunstancia": [
+              "já aparece ao caminhar no plano, no ritmo habitual",
+              "só aparece com esforço maior, como caminhar rápido ou subir uma ladeira"
+            ]
+          }
+        }
+      ],
+      "referencias": [
+        {
+          "documento": "SBACV — Diretrizes sobre doença arterial periférica (2024).pdf",
+          "paginas_pdf": [
+            5,
+            6
+          ],
+          "doi": "10.1590/1677-5449.202300591",
+          "fundamenta": "Descrição da claudicação muscular ao esforço, localização da dor e alívio com repouso. O Questionário de Edimburgo diferencia a caminhada habitual no plano do esforço em ladeira ou em ritmo acelerado."
+        }
+      ]
+    },
+    {
+      "id": "tvp_aguda_unilateral",
+      "nome": "Trombose venosa profunda aguda sintomática de membro inferior",
+      "opcoes_comuns": {
+        "lado": [
+          "direito",
+          "esquerdo"
+        ],
+        "dias_desde_primeira_alteracao": [
+          1,
+          3,
+          5
+        ]
+      },
+      "manifestacoes": [
+        {
+          "id": "dor",
+          "categoria": "sintoma",
+          "tipo": "dor na perna"
+        },
+        {
+          "id": "inchaco",
+          "categoria": "sintoma",
+          "tipo": "inchaço percebido na perna"
+        }
+      ],
+      "referencias": [
+        {
+          "documento": "Diretrizes sobre trombose venosa profunda da Sociedade Brasileira de Angiologia e Cirurgia Vascular",
+          "doi": "10.1590/1677-5449.202301071",
+          "fundamenta": "Dor e edema entre as manifestações clínicas possíveis da TVP."
+        }
+      ]
+    },
+    {
+      "id": "ulcera_pe_diabetes_daop",
+      "nome": "Úlcera no pé em pessoa com diabetes e doença arterial obstrutiva periférica",
+      "antecedentes_pessoais": {
+        "doencas": [
+          {
+            "condicao": "diabetes mellitus"
+          }
+        ]
+      },
+      "manifestacoes": [
+        {
+          "id": "ferida_no_pe",
+          "categoria": "lesao",
+          "tipo": "ferida no pé",
+          "opcoes": {
+            "lado": [
+              "direito",
+              "esquerdo"
+            ],
+            "local": [
+              "em um dos dedos",
+              "na sola, perto dos dedos",
+              "no calcanhar"
+            ],
+            "semanas_desde_percepcao": [
+              1,
+              2,
+              4
+            ],
+            "dor_no_local": [
+              true,
+              false
+            ]
+          }
+        }
+      ],
+      "referencias": [
+        {
+          "documento": "Diabetic foot.pdf",
+          "paginas_pdf": [
+            9,
+            10
+          ],
+          "doi": "10.1016/j.jvs.2023.07.020",
+          "fundamenta": "A neuropatia pode mascarar a dor. A investigação de doença arterial em pessoa com diabetes e úlcera no pé inclui história clínica e exame vascular."
+        },
+        {
+          "documento": "Diretrizes práticas do IWGDF 2023, versão em português",
+          "secao": "3.1.1 — Classificação da úlcera do pé",
+          "url": "https://iwgdfguidelines.org/wp-content/uploads/2024/10/Portuguese-IWGDF-Guidelines-2023.pdf",
+          "fundamenta": "Registro da localização anatômica da úlcera no pé."
+        }
+      ]
+    },
+    {
+      "id": "estenose_carotidea_amaurose_fugaz",
+      "nome": "Estenose carotídea sintomática com amaurose fugaz",
+      "manifestacoes": [
+        {
+          "id": "perda_visual_monocular",
+          "categoria": "evento",
+          "tipo": "perda transitória da visão de um olho",
+          "fixos": {
+            "inicio": "súbito",
+            "dor_ocular": false,
+            "recuperacao_visual": "completa"
+          },
+          "opcoes": {
+            "olho_afetado": [
+              "direito",
+              "esquerdo"
+            ],
+            "duracao_minutos": [
+              2,
+              5,
+              10
+            ],
+            "dias_desde_o_evento": [
+              3,
+              7,
+              14
+            ]
+          }
+        }
+      ],
+      "referencias": [
+        {
+          "documento": "Diretrizes da Sociedade Brasileira de Angiologia e Cirurgia Vascular para o tratamento da doença cerebrovascular extracraniana",
+          "doi": "10.1590/1677-5449.202300941",
+          "fundamenta": "Define a amaurose fugaz como perda visual monocular, indolor e transitória de origem vascular."
+        }
+      ]
+    }
+  ]
+}
