@@ -71,7 +71,7 @@ def _encerrar_coleta(coletor: ColetorHardware | None, logger: Logger, etapa: str
 
 # Executa uma chamada ao modelo e registra o resultado no CSV da sessão.
 def chamar_modelo(modelo: str, mensagens: list[dict], caminho_metricas: Path, logger: Logger, etapa: str,
-    keep_alive: int, turno: int | None = None, esquema_resposta: dict | None = None) -> ollama.ChatResponse:
+    keep_alive: int, turno: int | None = None, esquema_resposta: dict | None = None, num_ctx: int = 4096) -> ollama.ChatResponse:
     coletor = _iniciar_coleta(logger, etapa, turno)
 
     resposta = None
@@ -85,6 +85,7 @@ def chamar_modelo(modelo: str, mensagens: list[dict], caminho_metricas: Path, lo
             stream=False,
             keep_alive=keep_alive,
             format=esquema_resposta,
+            options={"num_ctx": num_ctx},
         )
 
     except (Exception, KeyboardInterrupt) as erro:

@@ -40,6 +40,7 @@ def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_
             etapa="feedback_tutor",
             keep_alive=0,
             esquema_resposta=Feedback.model_json_schema(),
+            num_ctx=8192,
         )
 
         feedback = Feedback.model_validate_json(resposta.message.content or "")
