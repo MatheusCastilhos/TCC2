@@ -42,6 +42,8 @@ def executar_sessao() -> None:
         system_prompt=system_prompt,
         modelo=MODELO,
         caminho_historico=caminho_historico,
+        nome_paciente=nome_paciente,
+        idade_paciente = identidade["idade"]
     )
 
     print(f"Histórico salvo em: {caminho_historico}")

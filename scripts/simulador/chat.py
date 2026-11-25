@@ -11,7 +11,7 @@ from scripts.simulador.logs import criar_logger, encerrar_logger
 
 
 # Inicia o chat com o paciente, conduz a entrevista e registra o diagnóstico final.
-def iniciar_chat(system_prompt: str, modelo: str, caminho_historico: Path) -> None:
+def iniciar_chat(system_prompt: str, modelo: str, caminho_historico: Path, nome_paciente: str, idade_paciente: int) -> None:
     caminho_metricas = caminho_historico.with_name("metricas.csv")
     caminho_log = caminho_historico.with_name("execucao.log")
 
@@ -64,7 +64,13 @@ def iniciar_chat(system_prompt: str, modelo: str, caminho_historico: Path) -> No
         )
 
         logger.info("Modelo pronto para entrevista.")
-        print("\nChat pronto. Digite /sair para finalizar a anamnese.")
+
+        print("\nChat pronto.")
+        print("-" * 50)
+        print(f"Paciente: {nome_paciente}")
+        print(f"Idade: {idade_paciente} anos")
+        print("-" * 50)
+        print("Digite /sair para finalizar a anamnese.")
 
         while True:
             pergunta = input("\n>>> ").strip()
