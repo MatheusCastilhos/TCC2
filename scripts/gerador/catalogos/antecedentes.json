@@ -3,13 +3,13 @@
   "nota_metodologica": "Catálogo de fatos que o paciente pode relatar durante a anamnese. Os procedimentos, combinações, períodos, valores discretos e regras de sorteio são escolhas sintéticas do piloto, não distribuições epidemiológicas. Cada opção de atributo associa valor estruturado e representação textual. Os valores referentes ao tempo transcorrido e à idade dos familiares em eventos clínicos representam estimativas do relato do paciente, não necessariamente informações exatas. O valor null indica desconhecimento explícito. Um estado relatado indica pelo menos um fato conhecido, sem negar fatos não selecionados. As referências fundamentam a relevância clínica das informações, não a frequência de sorteio. A janela de quatro semanas dos eventos recentes é uma escolha metodológica e não estabelece causalidade ou precedência em relação ao quadro clínico atual.",
   "estados_do_relato": {
     "relatado": "O paciente conhece e pode relatar pelo menos um item desta seção.",
-    "negado": "Além do quadro clínico atual, você não possui antecedentes conhecidos de doenças diagnosticadas ou outros episódios clínicos.",
-    "desconhecido": "Você não sabe informar sobre antecedentes de doenças diagnosticadas ou outros episódios clínicos."
+    "negado": "O paciente nega explicitamente antecedentes conhecidos nesta seção.",
+    "desconhecido": "O paciente não sabe informar sobre esta seção."
   },
   "textos_estados_por_secao": {
     "doencas": {
-      "negado": "Você nega doenças diagnosticadas ou episódios clínicos prévios conhecidos.",
-      "desconhecido": "Você não sabe informar se possui doenças diagnosticadas ou episódios clínicos prévios."
+      "negado": "Além do quadro clínico atual, você não possui antecedentes conhecidos de doenças diagnosticadas ou outros episódios clínicos.",
+      "desconhecido": "Você não sabe informar sobre antecedentes de doenças diagnosticadas ou outros episódios clínicos."
     },
     "cirurgias": {
       "negado": "Você nunca passou por cirurgia, até onde sabe.",
