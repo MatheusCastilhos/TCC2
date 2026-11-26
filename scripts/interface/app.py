@@ -1,5 +1,7 @@
 # Script principal para execução da interface do sistema.
 
+import time
+
 import gradio as gr
 
 from pathlib import Path
@@ -12,7 +14,7 @@ PASTA_ASSETS = Path(__file__).resolve().parent / "assets"
 
 TITULO = "Simulador de Anamnese de Casos Vasculares"
 
-# Função principal para executar a interface do sistema.
+
 def executar_interface() -> None:
 
     controle = ControleInterface()
@@ -39,8 +41,23 @@ def executar_interface() -> None:
             theme=tema,
             css=css,
             js=javascript,
+            prevent_thread_lock=True,
         )
+
+        # Aguarda a solicitação de encerramento.
+        while not controle.evento_encerramento.wait(timeout=0.25):
+            pass
+
+        # Permite que o navegador receba a última atualização.
+        time.sleep(3)
+
+    except KeyboardInterrupt:
+
+        pass
 
     finally:
 
-        controle.encerrar_aplicacao()
+        try:
+            controle.encerrar_aplicacao()
+        finally:
+            aplicativo.close()

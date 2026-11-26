@@ -6,6 +6,7 @@ import webbrowser
 import gradio as gr
 
 from pathlib import Path
+from threading import Event
 
 from scripts.pipeline import preparar_sessao, gerar_feedback_sessao
 from scripts.simulador.chat import SessaoAnamnese
@@ -20,6 +21,7 @@ class ControleInterface:
         self.fase = "inicio"
         self.mensagem_final = ""
         self.caminho_relatorio: Path | None = None
+        self.evento_encerramento = Event()
 
 
     # ========================================================
@@ -179,9 +181,6 @@ class ControleInterface:
         yield self.atualizar_interface()
 
 
-        return self.atualizar_interface()
-
-
     # ========================================================
     # CONCLUSÃO DIAGNÓSTICA
     # ========================================================
@@ -259,14 +258,22 @@ class ControleInterface:
 
             else:
 
-                self.mensagem_final = (
-                    "## Anamnese concluída\n"
-                    "Seu relatório foi gerado. "
-                    "Caso não abra automaticamente no navegador, "
-                    "utilize o arquivo abaixo."
-                )
+                if self.abrir_relatorio():
 
-                self.abrir_relatorio()
+                    self.mensagem_final = (
+                        "## Relatório aberto\n"
+                        "Encerrando o simulador..."
+                    )
+
+                    self.evento_encerramento.set()
+
+                else:
+
+                    self.mensagem_final = (
+                        "## Anamnese concluída\n"
+                        "Não foi possível abrir automaticamente "
+                        "o relatório. Utilize o arquivo abaixo."
+                    )
 
         except Exception:
 
@@ -308,14 +315,17 @@ class ControleInterface:
     # ========================================================
 
     # Função para abrir o relatório gerado no navegador padrão do sistema.
-    def abrir_relatorio(self):
+    def abrir_relatorio(self) -> bool:
 
         if self.caminho_relatorio is None:
-            return
+            return False
+
+        if not self.caminho_relatorio.is_file():
+            return False
 
         try:
 
-            webbrowser.open(
+            return webbrowser.open(
                 self.caminho_relatorio.resolve().as_uri(),
                 new=2,
             )
@@ -325,6 +335,8 @@ class ControleInterface:
             logging.getLogger(__name__).exception(
                 "Não foi possível abrir o relatório no navegador."
             )
+
+            return False
 
 
     # ========================================================

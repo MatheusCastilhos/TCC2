@@ -314,20 +314,40 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
         )
 
 
+        # Fecha a aba após a abertura do relatório.
+        fechar_aba = """
+        (mensagem) => {
+            if (mensagem && mensagem.includes("Relatório aberto")) {
+                window.close();
+            }
+        }
+        """
+
         # Finalizar com hipótese diagnóstica.
         botao_confirmar.click(
             fn=controle.finalizar_anamnese,
             inputs=campo_diagnostico,
             show_progress="hidden",
             **opcoes_evento,
+        ).then(
+            fn=None,
+            inputs=texto_final,
+            outputs=None,
+            js=fechar_aba,
+            queue=False,
         )
-
 
         # Finalizar sem hipótese diagnóstica.
         botao_nao_sei.click(
             fn=controle.finalizar_sem_diagnostico,
             show_progress="hidden",
             **opcoes_evento,
+        ).then(
+            fn=None,
+            inputs=texto_final,
+            outputs=None,
+            js=fechar_aba,
+            queue=False,
         )
 
 
