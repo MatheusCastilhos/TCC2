@@ -1,0 +1,303 @@
+/* =========================================================
+   PALETA DE CORES
+   ========================================================= */
+
+:root {
+    --cor-fundo: #F4F9FA;
+    --cor-branco: #FFFFFF;
+    --cor-texto: #111111;
+    --cor-verde-suave: #D9EFE5;
+    --cor-azul-suave: #D7EAF7;
+    --cor-verde-principal: #80C8BC;
+    --cor-azul-principal: #8ABFDF;
+    --cor-verde-hover: #69B9AC;
+    --cor-azul-hover: #71AED3;
+    --cor-borda: #C7DDE2;
+
+    color-scheme: light !important;
+}
+
+
+/* =========================================================
+   FUNDO E CONTAINER PRINCIPAL
+   ========================================================= */
+
+html,
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--cor-fundo) !important;
+    color: var(--cor-texto) !important;
+}
+
+.gradio-container,
+.dark .gradio-container {
+    background: var(--cor-fundo) !important;
+
+    --body-background-fill: #F4F9FA !important;
+    --body-text-color: #111111 !important;
+    --body-text-color-subdued: #111111 !important;
+    --background-fill-primary: #FFFFFF !important;
+    --background-fill-secondary: #D9EFE5 !important;
+    --block-background-fill: #FFFFFF !important;
+    --block-border-color: #C7DDE2 !important;
+    --input-background-fill: #FFFFFF !important;
+    --input-border-color: #C7DDE2 !important;
+    --color-accent: #80C8BC !important;
+
+    color: var(--cor-texto) !important;
+}
+
+
+/* =========================================================
+   CENTRALIZAÇÃO
+   ========================================================= */
+
+#pagina {
+    width: 100% !important;
+    min-height: calc(100dvh - 40px) !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+
+    box-sizing: border-box !important;
+    padding: 24px !important;
+}
+
+#conteudo {
+    width: 100% !important;
+    max-width: 900px !important;
+    margin: 0 auto !important;
+    gap: 24px !important;
+}
+
+.tela {
+    width: 100% !important;
+    gap: 18px !important;
+}
+
+.texto-centralizado,
+.texto-centralizado h1,
+.texto-centralizado h2,
+.texto-centralizado h3,
+.texto-centralizado p {
+    text-align: center !important;
+    color: var(--cor-texto) !important;
+}
+
+
+/* =========================================================
+   TÍTULOS E TEXTOS
+   ========================================================= */
+
+#titulo h1 {
+    font-size: clamp(24px, 3vw, 36px) !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    margin-bottom: 12px !important;
+}
+
+#apresentacao {
+    max-width: 650px !important;
+    margin: 0 auto !important;
+}
+
+#apresentacao p {
+    font-size: 16px !important;
+    line-height: 1.7 !important;
+}
+
+#identificacao h2 {
+    font-size: 23px !important;
+}
+
+
+/* =========================================================
+   BOTÕES
+   ========================================================= */
+
+.linha-botoes {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+}
+
+.botao-compacto {
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    flex-grow: 0 !important;
+    flex-shrink: 0 !important;
+    flex-basis: auto !important;
+
+    align-self: center !important;
+}
+
+button.botao-compacto,
+.botao-compacto button {
+    width: fit-content !important;
+    min-width: 0 !important;
+
+    padding: 12px 24px !important;
+
+    font-size: 14px !important;
+    font-weight: 600 !important;
+
+    color: var(--cor-texto) !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+
+    box-shadow: none !important;
+    transition: background 0.15s ease !important;
+}
+
+button.botao-verde,
+.botao-verde button {
+    background: var(--cor-verde-principal) !important;
+}
+
+button.botao-verde:hover,
+.botao-verde button:hover {
+    background: var(--cor-verde-hover) !important;
+}
+
+button.botao-azul,
+.botao-azul button {
+    background: var(--cor-azul-principal) !important;
+}
+
+button.botao-azul:hover,
+.botao-azul button:hover {
+    background: var(--cor-azul-hover) !important;
+}
+
+button.botao-secundario,
+.botao-secundario button {
+    background: var(--cor-azul-suave) !important;
+    border-color: var(--cor-borda) !important;
+}
+
+button.botao-secundario:hover,
+.botao-secundario button:hover {
+    background: var(--cor-azul-principal) !important;
+}
+
+
+/* =========================================================
+   CAMPOS DE TEXTO
+   ========================================================= */
+
+textarea,
+input {
+    background: var(--cor-branco) !important;
+    color: var(--cor-texto) !important;
+    border-color: var(--cor-borda) !important;
+    border-radius: 10px !important;
+}
+
+textarea::placeholder,
+input::placeholder {
+    color: #68777A !important;
+}
+
+textarea:focus,
+input:focus {
+    border-color: var(--cor-verde-principal) !important;
+    outline-color: var(--cor-verde-principal) !important;
+}
+
+#campo-diagnostico textarea {
+    text-align: center !important;
+}
+
+#linha-mensagem {
+    align-items: center !important;
+    gap: 12px !important;
+}
+
+#campo-mensagem {
+    flex: 1 1 200px !important;
+}
+
+
+/* =========================================================
+   CHAT
+   ========================================================= */
+
+#chat {
+    background: var(--cor-branco) !important;
+    border: 1px solid var(--cor-borda) !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+}
+
+#chat .message.user,
+#chat .user .message,
+#chat .user .chatbubble,
+#chat .user .bubble,
+#chat [data-testid="user"] {
+    background: var(--cor-azul-suave) !important;
+    color: var(--cor-texto) !important;
+    border-color: transparent !important;
+}
+
+#chat .message.bot,
+#chat .bot .message,
+#chat .bot .chatbubble,
+#chat .bot .bubble,
+#chat [data-testid="bot"] {
+    background: var(--cor-verde-suave) !important;
+    color: var(--cor-texto) !important;
+    border-color: transparent !important;
+}
+
+#chat p,
+#chat span,
+#chat .prose {
+    color: var(--cor-texto) !important;
+}
+
+#chat .message {
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+
+/* =========================================================
+   RODAPÉ DO GRADIO
+   ========================================================= */
+
+footer,
+.gradio-footer {
+    display: none !important;
+}
+
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    #pagina {
+        padding: 12px !important;
+    }
+
+    #conteudo {
+        gap: 16px !important;
+    }
+
+    #titulo h1 {
+        font-size: 25px !important;
+    }
+
+    button.botao-compacto,
+    .botao-compacto button {
+        padding: 10px 16px !important;
+    }
+}

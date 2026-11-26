@@ -1,0 +1,322 @@
+# Script principal para execução da interface do sistema.
+
+import logging
+import webbrowser
+
+import gradio as gr
+
+from pathlib import Path
+
+from scripts.pipeline import preparar_sessao, gerar_feedback_sessao
+from scripts.simulador.chat import SessaoAnamnese
+
+# Classe de controle da interface do sistema.
+class ControleInterface:
+
+    # FUnção de inicialização da classe, definindo os atributos iniciais da sessão e da interface.
+    def __init__(self):
+
+        self.sessao: SessaoAnamnese | None = None
+        self.fase = "inicio"
+        self.mensagem_final = ""
+        self.caminho_relatorio: Path | None = None
+
+
+    # ========================================================
+    # ATUALIZAÇÃO DA INTERFACE
+    # ========================================================
+
+    # Função para atualizar a interface com base no estado atual da sessão.
+    def atualizar_interface(self):
+
+        historico = []
+        identificacao = ""
+
+        if self.sessao is not None:
+
+            identificacao = (
+                f"## {self.sessao.nome_paciente}\n"
+                f"Idade: {self.sessao.idade_paciente} anos"
+            )
+
+            historico = [
+                mensagem.copy()
+                for mensagem in self.sessao.mensagens
+                if mensagem["role"] != "system"
+            ]
+
+        return (
+            gr.update(visible=self.fase == "inicio"),
+            gr.update(visible=self.fase == "chat"),
+            gr.update(visible=self.fase == "diagnostico"),
+            gr.update(visible=self.fase == "final"),
+            identificacao,
+            historico,
+            "",
+            "",
+            self.mensagem_final,
+            gr.update(
+                value=str(self.caminho_relatorio)
+                if self.caminho_relatorio else None,
+                visible=self.caminho_relatorio is not None,
+            ),
+        )
+
+
+    # ========================================================
+    # INICIALIZAÇÃO
+    # ========================================================
+
+    # Função para iniciar a anamnese e preparar a sessão.
+    def comecar_anamnese(self):
+
+        if self.fase != "inicio":
+            return self.atualizar_interface()
+
+        try:
+
+            dados = preparar_sessao()
+
+            self.sessao = SessaoAnamnese(**dados)
+
+            self.sessao.iniciar()
+
+            self.fase = "chat"
+
+        except Exception:
+
+            if self.sessao is not None:
+
+                self.sessao.logger.exception(
+                    "Falha ao iniciar a interface web."
+                )
+
+                self.sessao.encerrar(
+                    status="erro",
+                    motivo="falha_na_inicializacao",
+                )
+
+                self.sessao = None
+
+            raise gr.Error(
+                "Não foi possível iniciar a anamnese. "
+                "Verifique o Ollama e os registros de execução."
+            )
+
+        return self.atualizar_interface()
+
+
+    # ========================================================
+    # INTERAÇÃO COM O PACIENTE
+    # ========================================================
+
+    # Função para enviar uma mensagem do usuário para o paciente simulado e obter a resposta.
+    def enviar_mensagem(self, pergunta):
+
+        if self.sessao is None or self.fase != "chat":
+            return self.atualizar_interface()
+
+        pergunta = pergunta.strip()
+
+        if not pergunta:
+            return self.atualizar_interface()
+
+        try:
+
+            self.sessao.responder(pergunta)
+
+        except Exception:
+
+            self.sessao.logger.exception("Falha durante a entrevista pela interface web.")
+
+            self.sessao.encerrar(
+                status="erro",
+                motivo="falha_na_inferencia",
+            )
+
+            self.fase = "final"
+
+            self.mensagem_final = (
+                "## Erro durante a entrevista\n"
+                "A sessão foi encerrada e os registros "
+                "foram preservados."
+            )
+
+        return self.atualizar_interface()
+
+
+    # ========================================================
+    # CONCLUSÃO DIAGNÓSTICA
+    # ========================================================
+
+    # Função para solicitar a conclusão diagnóstica do usuário após a entrevista.
+    def solicitar_diagnostico(self):
+
+        if self.sessao is None or self.fase != "chat":
+            return self.atualizar_interface()
+
+        if self.sessao.turnos_concluidos == 0:
+
+            raise gr.Error(
+                "Realize pelo menos um turno completo "
+                "antes de encerrar a anamnese."
+            )
+
+        self.fase = "diagnostico"
+
+        return self.atualizar_interface()
+
+
+    # Função para voltar da fase de conclusão diagnóstica para a fase de entrevista.
+    def voltar_entrevista(self):
+
+        if self.fase == "diagnostico":
+            self.fase = "chat"
+
+        return self.atualizar_interface()
+
+
+    # ========================================================
+    # GERAÇÃO DO FEEDBACK
+    # ========================================================
+
+    # Função para finalizar a anamnese, registrar o diagnóstico e gerar o feedback do tutor.
+    def finalizar_anamnese(self, diagnostico=None):
+
+        if self.sessao is None or self.fase != "diagnostico":
+            return self.atualizar_interface()
+
+        if diagnostico is not None and not diagnostico.strip():
+
+            raise gr.Error(
+                "Informe uma hipótese diagnóstica "
+                "ou selecione a opção Não sei."
+            )
+
+        try:
+
+            self.sessao.registrar_diagnostico(diagnostico)
+
+            self.sessao.encerrar(status="sucesso", motivo="anamnese_finalizada")
+
+            self.caminho_relatorio = gerar_feedback_sessao(
+                pasta_sessao=self.sessao.pasta_sessao,
+                modelo=self.sessao.modelo,
+            )
+
+            if self.caminho_relatorio is None:
+
+                self.mensagem_final = (
+                    "## Feedback indisponível\n"
+                    "Não foi possível gerar o relatório."
+                )
+
+            else:
+
+                self.mensagem_final = (
+                    "## Anamnese concluída\n"
+                    "Seu relatório foi gerado. "
+                    "Caso não abra automaticamente no navegador, "
+                    "utilize o arquivo abaixo."
+                )
+
+                self.abrir_relatorio()
+
+        except Exception:
+
+            if not self.sessao.encerrada:
+
+                self.sessao.logger.exception(
+                    "Falha na finalização da entrevista."
+                )
+
+                self.sessao.encerrar(
+                    status="erro",
+                    motivo="falha_na_finalizacao",
+                )
+
+            else:
+
+                logging.getLogger(__name__).exception(
+                    "Falha na geração do feedback."
+                )
+
+            self.mensagem_final = (
+                "## Erro na geração do feedback\n"
+                "Consulte os registros de execução."
+            )
+
+        self.fase = "final"
+
+        return self.atualizar_interface()
+
+    # Função para finalizar a anamnese sem fornecer um diagnóstico, registrando o feedback do tutor.
+    def finalizar_sem_diagnostico(self):
+
+        return self.finalizar_anamnese(None)
+
+
+    # ========================================================
+    # ABERTURA DO RELATÓRIO
+    # ========================================================
+
+    # Função para abrir o relatório gerado no navegador padrão do sistema.
+    def abrir_relatorio(self):
+
+        if self.caminho_relatorio is None:
+            return
+
+        try:
+
+            webbrowser.open(
+                self.caminho_relatorio.resolve().as_uri(),
+                new=2,
+            )
+
+        except Exception:
+
+            logging.getLogger(__name__).exception(
+                "Não foi possível abrir o relatório no navegador."
+            )
+
+
+    # ========================================================
+    # QUEBRA DE PERSONAGEM
+    # ========================================================
+
+    # Função para registrar uma fuga do personagem durante a entrevista, encerrando a sessão e atualizando a interface.
+    def registrar_fuga(self):
+
+        if self.sessao is None or self.fase != "chat":
+            return self.atualizar_interface()
+
+        self.sessao.encerrar(
+            status="interrompido",
+            motivo="fuga_do_personagem",
+        )
+
+        self.fase = "final"
+
+        self.mensagem_final = (
+            "## Entrevista interrompida\n"
+            "Foi registrada uma quebra de personagem.\n\n"
+            "Os dados da sessão foram preservados "
+            "para análise posterior."
+        )
+
+        return self.atualizar_interface()
+
+
+    # ========================================================
+    # ENCERRAMENTO DA APLICAÇÃO
+    # ========================================================
+
+    # Função para encerrar a aplicação, encerrando a sessão atual se estiver ativa.
+    def encerrar_aplicacao(self):
+
+        if self.sessao is not None and not self.sessao.encerrada:
+
+            self.sessao.encerrar(
+                status="interrompido",
+                motivo="aplicacao_encerrada",
+            )
