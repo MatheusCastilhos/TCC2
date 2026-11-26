@@ -8,8 +8,8 @@
   },
   "textos_estados_por_secao": {
     "doencas": {
-      "negado": "Além do quadro clínico atual, você não possui antecedentes conhecidos de doenças diagnosticadas ou outros episódios clínicos.",
-      "desconhecido": "Você não sabe informar sobre antecedentes de doenças diagnosticadas ou outros episódios clínicos."
+        "negado": "Você não tem diagnóstico conhecido de hipertensão arterial, diabetes, colesterol alto ou fibrilação atrial. Até onde sabe, nunca teve trombose venosa profunda, ataque isquêmico transitório ou AVC isquêmico.",
+        "desconhecido": "Você não sabe informar se tem diagnóstico de hipertensão arterial, diabetes, colesterol alto ou fibrilação atrial, nem se já teve trombose venosa profunda, ataque isquêmico transitório ou AVC isquêmico."
     },
     "cirurgias": {
       "negado": "Você nunca passou por cirurgia, até onde sabe.",

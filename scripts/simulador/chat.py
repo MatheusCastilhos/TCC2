@@ -113,7 +113,17 @@ def iniciar_chat(system_prompt: str, modelo: str, caminho_historico: Path, nome_
             turnos_concluidos += 1
             print(f"\nPaciente: {texto_resposta}")
 
+
         print("\nAnamnese finalizada.")
+
+        # Impede a avaliação de uma entrevista sem turnos concluídos.
+        if turnos_concluidos == 0:
+            motivo_encerramento = "sem_entrevista"
+
+            logger.info("Sessão encerrada sem turnos concluídos.")
+
+            print("Nenhuma entrevista foi realizada.")
+            return
 
         while True:
             diagnostico_final = input("\nQual é o seu diagnóstico final?\n").strip()

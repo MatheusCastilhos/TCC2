@@ -16,7 +16,16 @@ REGRAS
 DEVOLUTIVA
 
 1. Pontos fortes
-Destaque até dois aspectos pertinentes da condução da entrevista, fundamentando cada observação em evidências da conversa.
+Destaque até dois aspectos pertinentes da condução da entrevista.
+
+Para cada ponto forte:
+- Descreva brevemente a conduta observada.
+- Informe o número do turno correspondente.
+- Reproduza literalmente um trecho da fala do entrevistador naquele turno, sem reformular, corrigir ou complementar suas palavras.
+
+Não utilize informações exclusivas do prontuário oculto ou falas do paciente como evidências de condutas do entrevistador.
+
+Apresente somente pontos fortes que possam ser fundamentados na entrevista.
 
 2. Oportunidades de melhoria
 Identifique até duas possibilidades relevantes de aprofundamento da investigação. Utilize questionamentos reflexivos para estimular o estudante a reconhecer essas possibilidades.

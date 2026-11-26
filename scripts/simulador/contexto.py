@@ -126,7 +126,7 @@ def descrever_antecedentes_pessoais(antecedentes: dict) -> str:
 
     secoes = [
         formatar_secao(
-            "Doenças e eventos clínicos prévios:",
+            "Antecedentes crônicos e vasculares investigados:",
             descrever_secao(antecedentes["doencas"]),
         ),
         formatar_secao(
@@ -422,6 +422,10 @@ def resumir_antecedentes_pessoais_tutor(antecedentes: dict) -> str:
         ),
     )
 
+    # Preserva o escopo das condições negadas ou desconhecidas.
+    if antecedentes["doencas"]["estado"] != "relatado":
+        doencas = antecedentes["doencas"]["texto"].strip()
+
     cirurgias = resumir_secao_tutor(
         antecedentes["cirurgias"],
         lambda item: resumir_item_tutor(
@@ -459,7 +463,7 @@ def resumir_antecedentes_pessoais_tutor(antecedentes: dict) -> str:
     )
 
     secoes = [
-        formatar_secao("Doenças e episódios prévios:", doencas),
+        formatar_secao("Antecedentes crônicos e vasculares investigados:", doencas),
         formatar_secao("Cirurgias:", cirurgias),
         formatar_secao("Internações:", internacoes),
         formatar_secao("Alergias:", alergias),

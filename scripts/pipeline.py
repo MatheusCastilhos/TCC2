@@ -79,8 +79,8 @@ def executar_sessao() -> None:
 
     if dados_avaliacao is None:
         print(
-            "Feedback pendente: a sessão terminou "
-            "sem diagnóstico final."
+            "Feedback não gerado: a sessão não possui "
+            "uma entrevista completa ou um diagnóstico final."
         )
         return
 

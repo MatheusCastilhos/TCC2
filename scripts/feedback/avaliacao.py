@@ -55,6 +55,31 @@ def carregar_dados_avaliacao(pasta_sessao: Path) -> dict | None:
         if papel in participantes
     ]
 
+    # Verifica se existe pelo menos um turno completo de entrevista.
+    possui_turno_completo = any(
+        anterior["participante"] == "entrevistador"
+        and atual["participante"] == "paciente"
+        and anterior["fala"]
+        and atual["fala"]
+        for anterior, atual in zip(
+            transcricao,
+            transcricao[1:],
+        )
+    )
+
+    if not possui_turno_completo:
+        return None
+
+    # Numera os turnos da entrevista.
+    turno = 0
+
+    for mensagem in transcricao:
+
+        if mensagem["participante"] == "entrevistador":
+            turno += 1
+
+        mensagem["turno"] = turno
+
     caminho_prontuario = (pasta_sessao / "prontuario_oculto.json")
 
     with caminho_prontuario.open(encoding="utf-8") as arquivo:
@@ -74,13 +99,21 @@ def carregar_dados_avaliacao(pasta_sessao: Path) -> dict | None:
 # Função para formatar a entrevista em um texto estruturado, incluindo as falas dos participantes e o diagnóstico final do entrevistador.
 def formatar_entrevista(transcricao: list[dict], diagnostico_final: str) -> str:
 
-    falas = [
-        (
+    falas = []
+    turno_anterior = None
+
+    for mensagem in transcricao:
+
+        turno = mensagem["turno"]
+
+        if turno != turno_anterior:
+            falas.append(f"TURNO {turno}")
+            turno_anterior = turno
+
+        falas.append(
             f"{mensagem['participante'].capitalize()}: "
             f"{mensagem['fala']}"
         )
-        for mensagem in transcricao
-    ]
 
     falas.append(
         "Diagnóstico final do entrevistador: "

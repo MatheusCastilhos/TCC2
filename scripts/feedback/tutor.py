@@ -18,7 +18,8 @@ from scripts.simulador.logs import criar_logger, encerrar_logger
 # Representa uma conduta pertinente durante a entrevista.
 class PontoForte(BaseModel):
     observacao: str
-    evidencia_da_entrevista: str
+    turno: int = Field(ge=1)
+    evidencia_da_entrevista: str = Field(min_length=1)
 
 
 # Representa uma possibilidade de aprofundamento da investigação.
@@ -48,6 +49,54 @@ class Feedback(BaseModel):
     oportunidades_de_melhoria: list[OportunidadeDeMelhoria] = Field(max_length=2)
     reflexao_diagnostica: ReflexaoDiagnostica
     diagnostico_de_referencia: DiagnosticoDeReferencia
+
+
+# Valida as evidências dos pontos fortes com base na entrevista.
+def validar_evidencias(feedback: Feedback, transcricao: list[dict], logger) -> None:
+
+    falas_entrevistador = {
+        mensagem["turno"]: mensagem["fala"]
+        for mensagem in transcricao
+        if mensagem["participante"] == "entrevistador"
+    }
+
+    pontos_validados = []
+
+    for ponto in feedback.pontos_fortes:
+
+        fala_original = falas_entrevistador.get(ponto.turno)
+
+        evidencia = ponto.evidencia_da_entrevista.strip()
+
+        if fala_original is None:
+            logger.warning(
+                "Evidência rejeitada | turno=%s | "
+                "motivo=turno_inexistente | evidencia=%r",
+                ponto.turno,
+                evidencia,
+            )
+            continue
+
+        if not evidencia or evidencia not in fala_original:
+            logger.warning(
+                "Evidência rejeitada | turno=%s | "
+                "motivo=trecho_nao_encontrado | evidencia=%r",
+                ponto.turno,
+                evidencia,
+            )
+            continue
+
+        pontos_validados.append(ponto)
+
+    logger.info(
+        "Validação das evidências | recebidas=%s | "
+        "validadas=%s | rejeitadas=%s",
+        len(feedback.pontos_fortes),
+        len(pontos_validados),
+        len(feedback.pontos_fortes) - len(pontos_validados),
+    )
+
+    feedback.pontos_fortes = pontos_validados
 
 
 # ============================================================
@@ -88,8 +137,22 @@ def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_
             num_ctx=8192,
         )
 
-        feedback = Feedback.model_validate_json(
-            resposta.message.content or ""
+        # Preserva a resposta original da LLM para análise experimental.
+        resposta_bruta = resposta.message.content or ""
+
+        (pasta_sessao / "feedback_bruto.txt").write_text(
+            resposta_bruta,
+            encoding="utf-8",
+        )
+
+        # Valida a estrutura do feedback.
+        feedback = Feedback.model_validate_json(resposta_bruta)
+
+        # Confere as evidências citadas pelo tutor.
+        validar_evidencias(
+            feedback=feedback,
+            transcricao=dados_avaliacao["transcricao"],
+            logger=logger,
         )
 
         # Preserva o diagnóstico de referência original do caso.

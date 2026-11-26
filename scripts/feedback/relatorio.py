@@ -95,7 +95,7 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
     if not feedback.pontos_fortes:
         elementos.append(
             Paragraph(
-                "Nenhum ponto forte registrado pelo tutor.",
+                "Nenhum ponto forte com evidência textual verificável.",
                 corpo,
             )
         )
@@ -111,7 +111,7 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
 
         elementos.append(
             Paragraph(
-                "<b>Evidência da entrevista:</b> "
+                f"<b>Evidência da entrevista (turno {ponto.turno}):</b> "
                 + _texto(ponto.evidencia_da_entrevista),
                 corpo,
             )
