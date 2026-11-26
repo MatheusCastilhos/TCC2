@@ -15,10 +15,14 @@ from scripts.simulador.logs import criar_logger, encerrar_logger
 # ESTRUTURA DO FEEDBACK
 # ============================================================
 
-# Representa uma conduta pertinente durante a entrevista.
-class PontoForte(BaseModel):
+# Ponto forte produzido pela LLM.
+class PontoForteGerado(BaseModel):
     observacao: str
     turno: int = Field(ge=1)
+
+
+# Ponto forte complementado pela aplicação.
+class PontoForte(PontoForteGerado):
     evidencia_da_entrevista: str = Field(min_length=1)
 
 
@@ -42,17 +46,31 @@ class DiagnosticoDeReferencia(BaseModel):
     fundamentacao: str
 
 
-# Estrutura completa da devolutiva educacional.
-class Feedback(BaseModel):
+# Estrutura da resposta solicitada à LLM.
+class FeedbackGerado(BaseModel):
 
-    pontos_fortes: list[PontoForte] = Field(max_length=2)
+    pontos_fortes: list[PontoForteGerado] = Field(max_length=2)
     oportunidades_de_melhoria: list[OportunidadeDeMelhoria] = Field(max_length=2)
     reflexao_diagnostica: ReflexaoDiagnostica
     diagnostico_de_referencia: DiagnosticoDeReferencia
 
 
-# Valida as evidências dos pontos fortes com base na entrevista.
-def validar_evidencias(feedback: Feedback, transcricao: list[dict], logger) -> None:
+# Estrutura final da devolutiva, complementada pela aplicação.
+class Feedback(FeedbackGerado):
+
+    pontos_fortes: list[PontoForte] = Field(max_length=2)
+
+
+# ============================================================
+# RECUPERAÇÃO DAS EVIDÊNCIAS
+# ============================================================
+
+# Recupera as falas originais do entrevistador.
+def recuperar_evidencias(
+    pontos_fortes: list[PontoForteGerado],
+    transcricao: list[dict],
+    logger,
+) -> list[PontoForte]:
 
     falas_entrevistador = {
         mensagem["turno"]: mensagem["fala"]
@@ -60,53 +78,57 @@ def validar_evidencias(feedback: Feedback, transcricao: list[dict], logger) -> N
         if mensagem["participante"] == "entrevistador"
     }
 
-    pontos_validados = []
+    pontos_com_evidencia = []
 
-    for ponto in feedback.pontos_fortes:
+    for ponto in pontos_fortes:
 
         fala_original = falas_entrevistador.get(ponto.turno)
 
-        evidencia = ponto.evidencia_da_entrevista.strip()
+        if not fala_original:
 
-        if fala_original is None:
             logger.warning(
-                "Evidência rejeitada | turno=%s | "
-                "motivo=turno_inexistente | evidencia=%r",
+                "Ponto forte rejeitado | turno=%s | "
+                "motivo=turno_inexistente_ou_vazio",
                 ponto.turno,
-                evidencia,
             )
+
             continue
 
-        if not evidencia or evidencia not in fala_original:
-            logger.warning(
-                "Evidência rejeitada | turno=%s | "
-                "motivo=trecho_nao_encontrado | evidencia=%r",
-                ponto.turno,
-                evidencia,
+        pontos_com_evidencia.append(
+            PontoForte(
+                observacao=ponto.observacao,
+                turno=ponto.turno,
+                evidencia_da_entrevista=fala_original,
             )
-            continue
-
-        pontos_validados.append(ponto)
+        )
 
     logger.info(
-        "Validação das evidências | recebidas=%s | "
-        "validadas=%s | rejeitadas=%s",
-        len(feedback.pontos_fortes),
-        len(pontos_validados),
-        len(feedback.pontos_fortes) - len(pontos_validados),
+        "Recuperação das evidências | recebidas=%s | "
+        "recuperadas=%s | rejeitadas=%s",
+        len(pontos_fortes),
+        len(pontos_com_evidencia),
+        len(pontos_fortes) - len(pontos_com_evidencia),
     )
 
-    feedback.pontos_fortes = pontos_validados
+    return pontos_com_evidencia
 
 
 # ============================================================
 # GERAÇÃO DO FEEDBACK
 # ============================================================
 
-# Função para gerar o feedback do tutor a partir do modelo de linguagem e dos dados da avaliação.
-def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_sessao: Path) -> Feedback:
+# Gera a devolutiva educacional a partir dos dados da avaliação.
+def gerar_feedback(
+    modelo: str,
+    prompt_tutor: str,
+    dados_avaliacao: dict,
+    pasta_sessao: Path,
+) -> Feedback:
 
-    mensagens = montar_mensagens_tutor(prompt_tutor, dados_avaliacao)
+    mensagens = montar_mensagens_tutor(
+        prompt_tutor,
+        dados_avaliacao,
+    )
 
     # Preserva as mensagens efetivamente enviadas ao tutor.
     (pasta_sessao / "prompt_tutor.json").write_text(
@@ -121,6 +143,7 @@ def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_
     logger = criar_logger(pasta_sessao / "execucao.log")
 
     try:
+
         logger.info(
             "Avaliação do tutor iniciada | modelo=%s",
             modelo,
@@ -133,11 +156,11 @@ def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_
             logger=logger,
             etapa="feedback_tutor",
             keep_alive=0,
-            esquema_resposta=Feedback.model_json_schema(),
+            esquema_resposta=FeedbackGerado.model_json_schema(),
             num_ctx=8192,
         )
 
-        # Preserva a resposta original da LLM para análise experimental.
+        # Preserva a resposta original da LLM.
         resposta_bruta = resposta.message.content or ""
 
         (pasta_sessao / "feedback_bruto.txt").write_text(
@@ -145,20 +168,30 @@ def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_
             encoding="utf-8",
         )
 
-        # Valida a estrutura do feedback.
-        feedback = Feedback.model_validate_json(resposta_bruta)
+        # Valida a estrutura da resposta produzida pela LLM.
+        feedback_gerado = FeedbackGerado.model_validate_json(
+            resposta_bruta
+        )
 
-        # Confere as evidências citadas pelo tutor.
-        validar_evidencias(
-            feedback=feedback,
+        # Recupera as evidências diretamente da entrevista.
+        pontos_fortes = recuperar_evidencias(
+            pontos_fortes=feedback_gerado.pontos_fortes,
             transcricao=dados_avaliacao["transcricao"],
             logger=logger,
         )
 
-        # Preserva o diagnóstico de referência original do caso.
-        feedback.diagnostico_de_referencia.diagnostico = (
+        # Preserva o diagnóstico de referência original.
+        feedback_gerado.diagnostico_de_referencia.diagnostico = (
             dados_avaliacao["prontuario_oculto"]
             ["diagnostico_referencia"]["nome"]
+        )
+
+        # Monta a devolutiva final.
+        feedback = Feedback(
+            pontos_fortes=pontos_fortes,
+            oportunidades_de_melhoria=feedback_gerado.oportunidades_de_melhoria,
+            reflexao_diagnostica=feedback_gerado.reflexao_diagnostica,
+            diagnostico_de_referencia=feedback_gerado.diagnostico_de_referencia,
         )
 
         logger.info("Avaliação do tutor validada.")
@@ -166,12 +199,15 @@ def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_
         return feedback
 
     except KeyboardInterrupt:
+
         logger.info("Avaliação do tutor interrompida.")
         raise
 
     except Exception:
+
         logger.exception("Falha na avaliação do tutor.")
         raise
 
     finally:
+
         encerrar_logger(logger)

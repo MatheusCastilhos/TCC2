@@ -4,7 +4,8 @@ import gradio as gr
 
 from scripts.interface.controle import ControleInterface
 
-# Função principal para construir a interface do simulador de entrevista clínica.
+
+# Função principal para construir a interface do simulador.
 def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
 
     with gr.Blocks(title=titulo) as aplicativo:
@@ -79,6 +80,7 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
                         height=420,
                         layout="bubble",
                         buttons=[],
+                        group_consecutive_messages=False,
                         elem_id="chat",
                     )
 
@@ -115,7 +117,7 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
                             min_width=0,
                             elem_classes=[
                                 "botao-compacto",
-                                "botao-secundario",
+                                "botao-vermelho",
                             ],
                         )
 
@@ -126,7 +128,7 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
                             min_width=0,
                             elem_classes=[
                                 "botao-compacto",
-                                "botao-verde",
+                                "botao-azul",
                             ],
                         )
 
@@ -169,7 +171,7 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
                             min_width=0,
                             elem_classes=[
                                 "botao-compacto",
-                                "botao-azul",
+                                "botao-amarelo",
                             ],
                         )
 
@@ -200,6 +202,37 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
 
 
                 # ============================================
+                # TELA DE PROCESSAMENTO
+                # ============================================
+
+                with gr.Column(
+                    visible=False,
+                    elem_classes=["tela"],
+                ) as tela_processamento:
+
+                    gr.HTML(
+                        """
+                        <div class="carregamento-container">
+                            <div class="carregamento-animacao"
+                                 aria-hidden="true"></div>
+                        </div>
+                        """
+                    )
+
+                    gr.Markdown(
+                        """
+                        ## Gerando sua devolutiva...
+
+                        O tutor está analisando sua entrevista
+                        e preparando o relatório.
+
+                        Esse processo pode levar alguns minutos.
+                        """,
+                        elem_classes=["texto-centralizado"],
+                    )
+
+
+                # ============================================
                 # TELA FINAL
                 # ============================================
 
@@ -227,6 +260,7 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             tela_inicio,
             tela_chat,
             tela_diagnostico,
+            tela_processamento,
             tela_final,
             identificacao_paciente,
             chat,
@@ -242,46 +276,65 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             "concurrency_limit": 1,
         }
 
+
+        # Iniciar anamnese.
         botao_comecar.click(
             fn=controle.comecar_anamnese,
             **opcoes_evento,
         )
 
-        botao_enviar.click(
+
+        # Enviar mensagem pelo botão ou pela tecla Enter.
+        gr.on(
+            triggers=[
+                botao_enviar.click,
+                campo_mensagem.submit,
+            ],
             fn=controle.enviar_mensagem,
             inputs=campo_mensagem,
+            show_progress="hidden",
+            trigger_mode="once",
             **opcoes_evento,
         )
 
-        campo_mensagem.submit(
-            fn=controle.enviar_mensagem,
-            inputs=campo_mensagem,
-            **opcoes_evento,
-        )
 
+        # Encerrar a entrevista.
         botao_encerrar.click(
             fn=controle.solicitar_diagnostico,
+            show_progress="hidden",
             **opcoes_evento,
         )
 
+
+        # Retornar à entrevista.
         botao_voltar.click(
             fn=controle.voltar_entrevista,
+            show_progress="hidden",
             **opcoes_evento,
         )
 
+
+        # Finalizar com hipótese diagnóstica.
         botao_confirmar.click(
             fn=controle.finalizar_anamnese,
             inputs=campo_diagnostico,
+            show_progress="hidden",
             **opcoes_evento,
         )
 
+
+        # Finalizar sem hipótese diagnóstica.
         botao_nao_sei.click(
             fn=controle.finalizar_sem_diagnostico,
+            show_progress="hidden",
             **opcoes_evento,
         )
 
+
+        # Registrar quebra de personagem.
         botao_fuga.click(
             fn=controle.registrar_fuga,
+            show_progress="hidden",
             **opcoes_evento,
         )
 

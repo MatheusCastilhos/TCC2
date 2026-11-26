@@ -27,7 +27,7 @@ class ControleInterface:
     # ========================================================
 
     # Função para atualizar a interface com base no estado atual da sessão.
-    def atualizar_interface(self):
+    def atualizar_interface(self, pergunta_pendente: str | None = None):
 
         historico = []
         identificacao = ""
@@ -45,14 +45,37 @@ class ControleInterface:
                 if mensagem["role"] != "system"
             ]
 
+        # Indicador temporário, exclusivo da interface.
+        if pergunta_pendente is not None:
+
+            historico.append({
+                "role": "user",
+                "content": pergunta_pendente,
+            })
+
+            historico.append({
+                "role": "assistant",
+                "content": (
+                    '<span class="digitando-paciente">'
+                    '<span>●</span>'
+                    '<span>●</span>'
+                    '<span>●</span>'
+                    '</span>'
+                ),
+            })
+
         return (
             gr.update(visible=self.fase == "inicio"),
             gr.update(visible=self.fase == "chat"),
             gr.update(visible=self.fase == "diagnostico"),
+            gr.update(visible=self.fase == "processamento"),
             gr.update(visible=self.fase == "final"),
             identificacao,
             historico,
-            "",
+            gr.update(
+                value="",
+                interactive=pergunta_pendente is None,
+            ),
             "",
             self.mensagem_final,
             gr.update(
@@ -61,6 +84,7 @@ class ControleInterface:
                 visible=self.caminho_relatorio is not None,
             ),
         )
+
 
 
     # ========================================================
@@ -114,12 +138,19 @@ class ControleInterface:
     def enviar_mensagem(self, pergunta):
 
         if self.sessao is None or self.fase != "chat":
-            return self.atualizar_interface()
+            yield self.atualizar_interface()
+            return
 
         pergunta = pergunta.strip()
 
         if not pergunta:
-            return self.atualizar_interface()
+            yield self.atualizar_interface()
+            return
+
+        # Exibe a pergunta e o indicador de digitação.
+        yield self.atualizar_interface(
+            pergunta_pendente=pergunta,
+        )
 
         try:
 
@@ -127,7 +158,9 @@ class ControleInterface:
 
         except Exception:
 
-            self.sessao.logger.exception("Falha durante a entrevista pela interface web.")
+            self.sessao.logger.exception(
+                "Falha durante a entrevista pela interface web."
+            )
 
             self.sessao.encerrar(
                 status="erro",
@@ -141,6 +174,10 @@ class ControleInterface:
                 "A sessão foi encerrada e os registros "
                 "foram preservados."
             )
+
+        # Substitui o indicador pela resposta definitiva.
+        yield self.atualizar_interface()
+
 
         return self.atualizar_interface()
 
@@ -184,7 +221,8 @@ class ControleInterface:
     def finalizar_anamnese(self, diagnostico=None):
 
         if self.sessao is None or self.fase != "diagnostico":
-            return self.atualizar_interface()
+            yield self.atualizar_interface()
+            return
 
         if diagnostico is not None and not diagnostico.strip():
 
@@ -193,11 +231,19 @@ class ControleInterface:
                 "ou selecione a opção Não sei."
             )
 
+        # Exibe a tela de carregamento antes de iniciar o tutor.
+        self.fase = "processamento"
+
+        yield self.atualizar_interface()
+
         try:
 
             self.sessao.registrar_diagnostico(diagnostico)
 
-            self.sessao.encerrar(status="sucesso", motivo="anamnese_finalizada")
+            self.sessao.encerrar(
+                status="sucesso",
+                motivo="anamnese_finalizada",
+            )
 
             self.caminho_relatorio = gerar_feedback_sessao(
                 pasta_sessao=self.sessao.pasta_sessao,
@@ -248,12 +294,13 @@ class ControleInterface:
 
         self.fase = "final"
 
-        return self.atualizar_interface()
+        yield self.atualizar_interface()
 
-    # Função para finalizar a anamnese sem fornecer um diagnóstico, registrando o feedback do tutor.
+    # Função para finalizar a anamnese sem fornecer um diagnóstico, encerrando a sessão e gerando o feedback.
     def finalizar_sem_diagnostico(self):
 
-        return self.finalizar_anamnese(None)
+        yield from self.finalizar_anamnese(None)
+
 
 
     # ========================================================

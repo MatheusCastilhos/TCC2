@@ -6,12 +6,22 @@
     --cor-fundo: #F4F9FA;
     --cor-branco: #FFFFFF;
     --cor-texto: #111111;
+
     --cor-verde-suave: #D9EFE5;
     --cor-azul-suave: #D7EAF7;
-    --cor-verde-principal: #80C8BC;
-    --cor-azul-principal: #8ABFDF;
-    --cor-verde-hover: #69B9AC;
-    --cor-azul-hover: #71AED3;
+
+    --cor-verde-principal: #397F75;
+    --cor-azul-principal: #4C7798;
+    --cor-vermelho-principal: #AD585D;
+    --cor-amarelo-principal: #9A741C;
+    --cor-secundaria: #607580;
+
+    --cor-verde-hover: #306C63;
+    --cor-azul-hover: #406581;
+    --cor-vermelho-hover: #94474D;
+    --cor-amarelo-hover: #806016;
+    --cor-secundaria-hover: #4E626C;
+
     --cor-borda: #C7DDE2;
 
     color-scheme: light !important;
@@ -26,6 +36,7 @@ html,
 body {
     margin: 0 !important;
     padding: 0 !important;
+
     background: var(--cor-fundo) !important;
     color: var(--cor-texto) !important;
 }
@@ -33,19 +44,22 @@ body {
 .gradio-container,
 .dark .gradio-container {
     background: var(--cor-fundo) !important;
+    color: var(--cor-texto) !important;
 
     --body-background-fill: #F4F9FA !important;
     --body-text-color: #111111 !important;
     --body-text-color-subdued: #111111 !important;
+
     --background-fill-primary: #FFFFFF !important;
-    --background-fill-secondary: #D9EFE5 !important;
+    --background-fill-secondary: #FFFFFF !important;
+
     --block-background-fill: #FFFFFF !important;
     --block-border-color: #C7DDE2 !important;
+
     --input-background-fill: #FFFFFF !important;
     --input-border-color: #C7DDE2 !important;
-    --color-accent: #80C8BC !important;
 
-    color: var(--cor-texto) !important;
+    --color-accent: #397F75 !important;
 }
 
 
@@ -69,6 +83,7 @@ body {
 #conteudo {
     width: 100% !important;
     max-width: 900px !important;
+
     margin: 0 auto !important;
     gap: 24px !important;
 }
@@ -120,9 +135,11 @@ body {
 
 .linha-botoes {
     display: flex !important;
+
     justify-content: center !important;
     align-items: center !important;
     flex-wrap: wrap !important;
+
     gap: 12px !important;
 }
 
@@ -148,13 +165,25 @@ button.botao-compacto,
     font-size: 14px !important;
     font-weight: 600 !important;
 
-    color: var(--cor-texto) !important;
+    color: #FFFFFF !important;
+
     border: 1px solid transparent !important;
     border-radius: 10px !important;
 
     box-shadow: none !important;
-    transition: background 0.15s ease !important;
+
+    transition:
+        background 0.15s ease,
+        opacity 0.15s ease !important;
 }
+
+button.botao-compacto span,
+.botao-compacto button span {
+    color: #FFFFFF !important;
+}
+
+
+/* Botões verdes */
 
 button.botao-verde,
 .botao-verde button {
@@ -166,6 +195,9 @@ button.botao-verde:hover,
     background: var(--cor-verde-hover) !important;
 }
 
+
+/* Botões azuis */
+
 button.botao-azul,
 .botao-azul button {
     background: var(--cor-azul-principal) !important;
@@ -176,15 +208,52 @@ button.botao-azul:hover,
     background: var(--cor-azul-hover) !important;
 }
 
+
+/* Botões vermelhos */
+
+button.botao-vermelho,
+.botao-vermelho button {
+    background: var(--cor-vermelho-principal) !important;
+}
+
+button.botao-vermelho:hover,
+.botao-vermelho button:hover {
+    background: var(--cor-vermelho-hover) !important;
+}
+
+
+/* Botões amarelos */
+
+button.botao-amarelo,
+.botao-amarelo button {
+    background: var(--cor-amarelo-principal) !important;
+}
+
+button.botao-amarelo:hover,
+.botao-amarelo button:hover {
+    background: var(--cor-amarelo-hover) !important;
+}
+
+
+/* Botões secundários */
+
 button.botao-secundario,
 .botao-secundario button {
-    background: var(--cor-azul-suave) !important;
-    border-color: var(--cor-borda) !important;
+    background: var(--cor-secundaria) !important;
 }
 
 button.botao-secundario:hover,
 .botao-secundario button:hover {
-    background: var(--cor-azul-principal) !important;
+    background: var(--cor-secundaria-hover) !important;
+}
+
+
+/* Botões desabilitados */
+
+button.botao-compacto:disabled,
+.botao-compacto button:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
 }
 
 
@@ -196,6 +265,7 @@ textarea,
 input {
     background: var(--cor-branco) !important;
     color: var(--cor-texto) !important;
+
     border-color: var(--cor-borda) !important;
     border-radius: 10px !important;
 }
@@ -226,45 +296,218 @@ input:focus {
 
 
 /* =========================================================
-   CHAT
+   CHAT — CONTAINER PRINCIPAL
    ========================================================= */
 
 #chat {
     background: var(--cor-branco) !important;
+
     border: 1px solid var(--cor-borda) !important;
     border-radius: 16px !important;
+
+    box-shadow: none !important;
+    outline: none !important;
+
     overflow: hidden !important;
+
+    --background-fill-primary: #FFFFFF !important;
+    --background-fill-secondary: #FFFFFF !important;
 }
 
-#chat .message.user,
-#chat .user .message,
-#chat .user .chatbubble,
-#chat .user .bubble,
-#chat [data-testid="user"] {
+
+/* Fundo das camadas internas do chat */
+
+#chat .bubble-wrap,
+#chat .panel-wrap,
+#chat .message-wrap {
+    background: var(--cor-branco) !important;
+}
+
+
+/* =========================================================
+   CHAT — REMOÇÃO DOS REALCES DE PROCESSAMENTO
+   ========================================================= */
+
+#pagina,
+#conteudo,
+.tela {
+    outline: none !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+}
+
+#chat:focus,
+#chat:focus-within {
+    outline: none !important;
+    box-shadow: none !important;
+
+    border-color: var(--cor-borda) !important;
+}
+
+#chat .bubble-wrap,
+#chat .panel-wrap,
+#chat .message-wrap {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+
+/* =========================================================
+   CHAT — BALÕES DAS MENSAGENS
+   ========================================================= */
+
+/* Linhas que contêm os balões */
+
+#chat .message-row {
+    background: transparent !important;
+    padding: 6px 12px !important;
+}
+
+
+/* Estilo compartilhado */
+
+#chat .message-row .message {
+    max-width: 85% !important;
+
+    padding: 12px 16px !important;
+
+    border: none !important;
+    border-radius: 14px !important;
+
+    box-shadow: none !important;
+
+    overflow-wrap: break-word !important;
+}
+
+
+/* Balões do entrevistador */
+
+#chat .message-row .message.user,
+#chat .message-row.user .message {
     background: var(--cor-azul-suave) !important;
     color: var(--cor-texto) !important;
-    border-color: transparent !important;
 }
 
-#chat .message.bot,
-#chat .bot .message,
-#chat .bot .chatbubble,
-#chat .bot .bubble,
-#chat [data-testid="bot"] {
+
+/* Balões do paciente */
+
+#chat .message-row .message.bot,
+#chat .message-row.bot .message,
+#chat .message-row .message.assistant,
+#chat .message-row.assistant .message {
     background: var(--cor-verde-suave) !important;
     color: var(--cor-texto) !important;
-    border-color: transparent !important;
 }
 
-#chat p,
-#chat span,
-#chat .prose {
+
+/* Texto das mensagens */
+
+#chat .message p,
+#chat .message span,
+#chat .message .prose {
     color: var(--cor-texto) !important;
 }
 
-#chat .message {
-    border-radius: 12px !important;
-    box-shadow: none !important;
+
+/* =========================================================
+   CHAT — REMOÇÃO DO BOTÃO DE EXCLUSÃO
+   ========================================================= */
+
+#chat button[aria-label*="clear" i],
+#chat button[aria-label*="delete" i],
+#chat button[aria-label*="limpar" i],
+#chat button[aria-label*="excluir" i],
+#chat button[title*="clear" i],
+#chat button[title*="delete" i],
+#chat button[title*="limpar" i],
+#chat button[title*="excluir" i],
+#chat button[data-testid*="clear" i],
+#chat button.clear-button,
+#chat button.clear {
+    display: none !important;
+}
+
+
+/* =========================================================
+   TELA DE PROCESSAMENTO DO TUTOR
+   ========================================================= */
+
+.carregamento-container {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    padding: 24px;
+}
+
+.carregamento-animacao {
+    width: 56px;
+    height: 56px;
+
+    border: 5px solid var(--cor-azul-suave);
+    border-top-color: var(--cor-verde-principal);
+    border-radius: 50%;
+
+    animation: carregamento 1s linear infinite;
+}
+
+@keyframes carregamento {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   INDICADOR DE DIGITAÇÃO DO PACIENTE
+   ========================================================= */
+
+.digitando-paciente {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+    min-height: 24px;
+
+    padding: 4px 8px;
+}
+
+#chat .digitando-paciente span {
+    display: inline-block;
+
+    font-size: 10px;
+    color: #467B71 !important;
+
+    animation: digitando 1.2s infinite ease-in-out;
+}
+
+.digitando-paciente span:nth-child(2) {
+    animation-delay: 0.15s !important;
+}
+
+.digitando-paciente span:nth-child(3) {
+    animation-delay: 0.30s !important;
+}
+
+@keyframes digitando {
+
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    30% {
+        transform: translateY(-4px);
+        opacity: 1;
+    }
 }
 
 
@@ -299,5 +542,26 @@ footer,
     button.botao-compacto,
     .botao-compacto button {
         padding: 10px 16px !important;
+    }
+
+    #chat .message-row .message {
+        max-width: 92% !important;
+    }
+}
+
+
+/* =========================================================
+   ACESSIBILIDADE
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .carregamento-animacao {
+        animation: none;
+    }
+
+    #chat .digitando-paciente span {
+        animation: none;
+        opacity: 1;
     }
 }
