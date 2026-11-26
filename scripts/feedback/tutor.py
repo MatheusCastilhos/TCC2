@@ -1,36 +1,81 @@
-# Script que gera e valida o feedback do tutor a partir dos dados da sessão.
+# Script responsável por gerar o feedback do tutor a partir da avaliação do estudante.
+
+import json
 
 from pathlib import Path
+
 from pydantic import BaseModel, Field
 
 from scripts.inferencia import chamar_modelo
 from scripts.feedback.avaliacao import montar_mensagens_tutor
 from scripts.simulador.logs import criar_logger, encerrar_logger
 
-# Modelos de dados para o feedback do tutor.
+
+# ============================================================
+# ESTRUTURA DO FEEDBACK
+# ============================================================
+
+# Representa uma conduta pertinente durante a entrevista.
 class PontoForte(BaseModel):
     observacao: str
     evidencia_da_entrevista: str
 
-# Modelo para representar uma oportunidade de melhoria.
+
+# Representa uma possibilidade de aprofundamento da investigação.
 class OportunidadeDeMelhoria(BaseModel):
     observacao: str
-    pergunta_sugerida: str
+    pergunta_reflexiva: str
 
-# Modelo para representar o feedback do tutor.
+
+# Representa a reflexão sobre o raciocínio diagnóstico.
+class ReflexaoDiagnostica(BaseModel):
+    perguntas_reflexivas: list[str] = Field(
+        min_length=1,
+        max_length=3,
+    )
+
+
+# Apresenta o diagnóstico esperado e sua fundamentação.
+class DiagnosticoDeReferencia(BaseModel):
+    diagnostico: str
+    fundamentacao: str
+
+
+# Estrutura completa da devolutiva educacional.
 class Feedback(BaseModel):
+
     pontos_fortes: list[PontoForte] = Field(max_length=2)
     oportunidades_de_melhoria: list[OportunidadeDeMelhoria] = Field(max_length=2)
-    avaliacao_do_diagnostico: str = Field(min_length=1)
+    reflexao_diagnostica: ReflexaoDiagnostica
+    diagnostico_de_referencia: DiagnosticoDeReferencia
 
-# Função que chama o tutor, registra as métricas e devolve a avaliação validada.
+
+# ============================================================
+# GERAÇÃO DO FEEDBACK
+# ============================================================
+
+# Função para gerar o feedback do tutor a partir do modelo de linguagem e dos dados da avaliação.
 def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_sessao: Path) -> Feedback:
-    
+
     mensagens = montar_mensagens_tutor(prompt_tutor, dados_avaliacao)
+
+    # Preserva as mensagens efetivamente enviadas ao tutor.
+    (pasta_sessao / "prompt_tutor.json").write_text(
+        json.dumps(
+            mensagens,
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
     logger = criar_logger(pasta_sessao / "execucao.log")
 
     try:
-        logger.info("Avaliação do tutor iniciada | modelo=%s", modelo)
+        logger.info(
+            "Avaliação do tutor iniciada | modelo=%s",
+            modelo,
+        )
 
         resposta = chamar_modelo(
             modelo=modelo,
@@ -43,9 +88,18 @@ def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_
             num_ctx=8192,
         )
 
-        feedback = Feedback.model_validate_json(resposta.message.content or "")
+        feedback = Feedback.model_validate_json(
+            resposta.message.content or ""
+        )
+
+        # Preserva o diagnóstico de referência original do caso.
+        feedback.diagnostico_de_referencia.diagnostico = (
+            dados_avaliacao["prontuario_oculto"]
+            ["diagnostico_referencia"]["nome"]
+        )
 
         logger.info("Avaliação do tutor validada.")
+
         return feedback
 
     except KeyboardInterrupt:
