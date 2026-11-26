@@ -85,6 +85,7 @@ def chamar_modelo(modelo: str, mensagens: list[dict], caminho_metricas: Path, lo
             stream=False,
             keep_alive=keep_alive,
             format=esquema_resposta,
+            think=False,
             options={"num_ctx": num_ctx},
         )
 

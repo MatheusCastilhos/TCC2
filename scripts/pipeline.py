@@ -16,7 +16,7 @@ PASTA_REGISTROS = PASTA_PROJETO / "registros"
 CAMINHO_PROMPT_PACIENTE = PASTA_PROJETO / "prompts" / "persona_paciente.txt"
 CAMINHO_PROMPT_TUTOR = PASTA_PROJETO / "prompts" / "feedback_tutor.txt"
 
-MODELO = "qwen3:4b-instruct-2507-q4_K_M"
+MODELO = "qwen3:4b-instruct-2507-q8_0"
 
 
 def executar_sessao() -> None:
