@@ -1,63 +1,112 @@
-
 {
-  "versao": 2,
-  "sorteio_manifestacoes": {
-    "quantidade_minima": 1,
-    "com_reposicao": false
-  },
-  "nota_metodologica": "As manifestações e seus atributos são fundamentados nas referências indicadas para cada diagnóstico. A quantidade de manifestações varia de 1 ao total disponível para o diagnóstico. Cada campo de opções fornece um valor sorteado. O valor null indica uma informação desconhecida ou não informada, omitida durante a geração do caso. A ausência de uma manifestação no prontuário não representa sua negativa. Os valores discretos de tempo, distância e as probabilidades de sorteio são escolhas metodológicas do simulador e não representam distribuições epidemiológicas. Os casos descrevem apresentações clínicas sintéticas selecionadas, sem pretensão de representar todas as apresentações possíveis das doenças.",
+  "versao": 3,
+  "nota_metodologica": "Catálogo de apresentações clínicas sintéticas fundamentadas nas referências de cada diagnóstico. Cada atributo possui uma lista de opções com valor estruturado e texto correspondente. Uma opção define um valor fixo; duas ou mais permitem sorteio. O valor null indica informação desconhecida; false indica a negativa explícita da característica descrita. Campos ausentes ou manifestações não selecionadas não representam negativas. As faixas etárias, valores discretos, probabilidades e restrições de sorteio são escolhas metodológicas do simulador, não distribuições epidemiológicas ou critérios diagnósticos universais. O diagnóstico de referência não constitui confirmação clínica pela anamnese isolada. Os textos descrevem apenas informações que o paciente pode relatar.",
   "diagnosticos": [
     {
       "id": "varizes_sintomaticas",
       "nome": "Varizes sintomáticas dos membros inferiores",
-      "opcoes_comuns": {
+      "faixa_etaria": {
+        "minima": 18,
+        "maxima": 85
+      },
+      "sorteio_manifestacoes": {
+        "quantidade_minima": 1,
+        "com_reposicao": false
+      },
+      "nota_metodologica": "Neste piloto, a percepção de veias dilatadas na região sintomática é obrigatória para oferecer uma pista adicional na anamnese. Todas as manifestações selecionadas compartilham a lateralidade sorteada; a presença de uma não implica ausência das demais.",
+      "dados_comuns": {
+        "lateralidade": [
+          {
+            "valor": "direita",
+            "texto": "Os sintomas ocorrem na perna direita."
+          },
+          {
+            "valor": "esquerda",
+            "texto": "Os sintomas ocorrem na perna esquerda."
+          },
+          {
+            "valor": "bilateral",
+            "texto": "Os sintomas ocorrem nas duas pernas."
+          }
+        ],
         "meses_desde_inicio_dos_sintomas": [
-          3,
-          6,
-          12
+          {
+            "valor": 3,
+            "texto": "Seus sintomas começaram há três meses."
+          },
+          {
+            "valor": 6,
+            "texto": "Seus sintomas começaram há seis meses."
+          },
+          {
+            "valor": 12,
+            "texto": "Seus sintomas começaram há um ano."
+          }
         ],
         "veias_dilatadas_percebidas_nas_pernas": [
-          true,
-          false
+          {
+            "valor": true,
+            "texto": "Você percebe veias dilatadas na região das pernas em que sente os sintomas."
+          }
         ]
       },
       "manifestacoes": [
         {
           "id": "peso",
           "categoria": "sintoma",
-          "tipo": "sensação de peso nas pernas"
+          "tipo": "sensação de peso nas pernas",
+          "texto": "Você sente peso na região afetada.",
+          "atributos": {}
         },
         {
           "id": "dor",
           "categoria": "sintoma",
           "tipo": "dor nas pernas",
-          "opcoes": {
+          "texto": "Você sente dor na região afetada.",
+          "atributos": {
             "circunstancia": [
-              null,
-              "após permanecer muito tempo em pé",
-              "após permanecer muito tempo sentado"
+              {
+                "valor": null,
+                "texto": "Você não sabe informar em quais circunstâncias a dor aparece."
+              },
+              {
+                "valor": "após permanecer muito tempo em pé",
+                "texto": "A dor aparece após permanecer muito tempo em pé."
+              },
+              {
+                "valor": "após permanecer muito tempo sentado",
+                "texto": "A dor aparece após permanecer muito tempo na posição sentada."
+              }
             ]
           }
         },
         {
           "id": "inchaco",
           "categoria": "sintoma",
-          "tipo": "sensação de inchaço nas pernas"
+          "tipo": "sensação de inchaço nas pernas",
+          "texto": "Você percebe uma sensação de inchaço na região afetada.",
+          "atributos": {}
         },
         {
           "id": "latejamento",
           "categoria": "sintoma",
-          "tipo": "latejamento nas pernas"
+          "tipo": "latejamento nas pernas",
+          "texto": "Você sente latejamento na região afetada.",
+          "atributos": {}
         },
         {
           "id": "coceira",
           "categoria": "sintoma",
-          "tipo": "coceira nas pernas"
+          "tipo": "coceira nas pernas",
+          "texto": "Você sente coceira na região afetada.",
+          "atributos": {}
         },
         {
           "id": "aperto",
           "categoria": "sintoma",
-          "tipo": "sensação de aperto nas pernas"
+          "tipo": "sensação de aperto nas pernas",
+          "texto": "Você sente aperto na região afetada.",
+          "atributos": {}
         }
       ],
       "referencias": [
@@ -89,45 +138,142 @@
     {
       "id": "daop_claudicacao_intermitente",
       "nome": "Doença arterial obstrutiva periférica com claudicação intermitente",
+      "faixa_etaria": {
+        "minima": 50,
+        "maxima": 85
+      },
+      "sorteio_manifestacoes": {
+        "quantidade_minima": 1,
+        "com_reposicao": false
+      },
+      "nota_metodologica": "Recorte de claudicação intermitente típica, sem dor em repouso associada à queixa e sem alívio ao continuar caminhando. Os tempos de alívio são opções sintéticas dentro da apresentação típica, não estimativas populacionais. A distância refere-se às condições de esforço que provocam os sintomas.",
+      "dados_comuns": {},
       "manifestacoes": [
         {
           "id": "dor_ao_caminhar",
           "categoria": "sintoma",
           "tipo": "dor muscular ao caminhar",
-          "fixos": {
-            "alivio": "melhora em poucos minutos ao parar de caminhar",
-            "dor_em_repouso": false,
-            "melhora_ao_continuar_caminhando": false
-          },
-          "opcoes": {
+          "texto": "Você sente dor muscular ao caminhar.",
+          "atributos": {
             "local": [
-              "panturrilha",
-              "região glútea",
-              "coxa"
+              {
+                "valor": "panturrilha",
+                "texto": "A dor ocorre na região da panturrilha."
+              },
+              {
+                "valor": "região glútea",
+                "texto": "A dor ocorre na região das nádegas."
+              },
+              {
+                "valor": "coxa",
+                "texto": "A dor ocorre na região da coxa."
+              }
             ],
             "lateralidade": [
-              "direita",
-              "esquerda",
-              "bilateral"
+              {
+                "valor": "direita",
+                "texto": "A dor ocorre apenas do lado direito."
+              },
+              {
+                "valor": "esquerda",
+                "texto": "A dor ocorre apenas do lado esquerdo."
+              },
+              {
+                "valor": "bilateral",
+                "texto": "A dor ocorre dos dois lados."
+              }
             ],
             "caracteristica": [
-              "sensação de câimbra",
-              "sensação de queimação",
-              "sensação de desconforto muscular"
+              {
+                "valor": "sensação de câimbra",
+                "texto": "A dor se parece com uma câimbra."
+              },
+              {
+                "valor": "sensação de queimação",
+                "texto": "A dor se parece com uma queimação."
+              },
+              {
+                "valor": "sensação de desconforto muscular",
+                "texto": "A dor é percebida como um desconforto muscular."
+              }
             ],
             "circunstancia": [
-              "ocorre durante a caminhada no plano em ritmo habitual e também durante esforços maiores",
-              "não ocorre durante a caminhada habitual no plano, mas aparece com esforços maiores, como caminhar rapidamente ou subir uma ladeira"
+              {
+                "valor": "ocorre durante a caminhada no plano em ritmo habitual e também durante esforços maiores",
+                "texto": "A dor aparece durante caminhadas no plano em ritmo habitual e também com esforços maiores."
+              },
+              {
+                "valor": "não ocorre durante a caminhada habitual no plano, mas aparece com esforços maiores, como caminhar rapidamente ou subir uma ladeira",
+                "texto": "A dor aparece apenas com esforços maiores, como caminhar rapidamente ou subir uma ladeira, e não durante a caminhada habitual no plano."
+              }
+            ],
+            "alivio": [
+              {
+                "valor": "melhora em aproximadamente 2 minutos ao parar de caminhar",
+                "texto": "A dor melhora cerca de 2 minutos depois que você para de caminhar."
+              },
+              {
+                "valor": "melhora em aproximadamente 5 minutos ao parar de caminhar",
+                "texto": "A dor melhora cerca de 5 minutos depois que você para de caminhar."
+              },
+              {
+                "valor": "melhora em aproximadamente 8 minutos ao parar de caminhar",
+                "texto": "A dor melhora cerca de 8 minutos depois que você para de caminhar."
+              }
+            ],
+            "dor_em_repouso": [
+              {
+                "valor": false,
+                "texto": "Você não sente essa dor em repouso."
+              }
+            ],
+            "melhora_ao_continuar_caminhando": [
+              {
+                "valor": false,
+                "texto": "A dor não melhora quando você continua caminhando."
+              }
             ],
             "meses_desde_inicio_dos_sintomas": [
-              1,
-              3,
-              6
+              {
+                "valor": 1,
+                "texto": "A dor começou há um mês."
+              },
+              {
+                "valor": 3,
+                "texto": "A dor começou há três meses."
+              },
+              {
+                "valor": 6,
+                "texto": "A dor começou há seis meses."
+              }
             ],
             "distancia_aproximada_ate_dor_metros": [
-              null,
-              100,
-              300
+              {
+                "valor": null,
+                "texto": "Você não sabe estimar a distância percorrida até a dor aparecer."
+              },
+              {
+                "valor": 100,
+                "texto": "Nas condições de caminhada que provocam seus sintomas, a dor aparece após aproximadamente 100 metros."
+              },
+              {
+                "valor": 300,
+                "texto": "Nas condições de caminhada que provocam seus sintomas, a dor aparece após aproximadamente 300 metros."
+              }
+            ],
+            "evolucao": [
+              {
+                "valor": "estavel",
+                "texto": "Desde que os sintomas começaram, você não percebeu mudanças significativas na dor durante a caminhada."
+              },
+              {
+                "valor": "piora_progressiva",
+                "texto": "Com o passar do tempo, você percebeu que a dor começa após percorrer distâncias cada vez menores em condições semelhantes de caminhada."
+              },
+              {
+                "valor": null,
+                "texto": "Você não sabe informar se os sintomas mudaram desde que começaram."
+              }
             ]
           }
         }
@@ -153,40 +299,89 @@
     {
       "id": "tvp_aguda_unilateral",
       "nome": "Trombose venosa profunda aguda sintomática de membro inferior",
-      "opcoes_comuns": {
+      "faixa_etaria": {
+        "minima": 18,
+        "maxima": 85
+      },
+      "sorteio_manifestacoes": {
+        "quantidade_minima": 1,
+        "com_reposicao": false
+      },
+      "nota_metodologica": "Recorte de TVP aguda sintomática unilateral. Dor e inchaço podem ser selecionados isoladamente ou em conjunto; calor e vermelhidão são percepções do paciente. Manifestações não selecionadas não são negadas.",
+      "dados_comuns": {
         "lado": [
-          "direito",
-          "esquerdo"
+          {
+            "valor": "direito",
+            "texto": "Os sintomas deste quadro ocorrem exclusivamente na perna direita."
+          },
+          {
+            "valor": "esquerdo",
+            "texto": "Os sintomas deste quadro ocorrem exclusivamente na perna esquerda."
+          }
         ],
         "dias_desde_primeira_alteracao": [
-          1,
-          3,
-          5
+          {
+            "valor": 1,
+            "texto": "Você percebeu a primeira alteração há um dia."
+          },
+          {
+            "valor": 3,
+            "texto": "Você percebeu a primeira alteração há três dias."
+          },
+          {
+            "valor": 5,
+            "texto": "Você percebeu a primeira alteração há cinco dias."
+          }
         ],
         "regiao_mais_afetada": [
-          "panturrilha",
-          "coxa",
-          "perna como um todo"
+          {
+            "valor": "panturrilha",
+            "texto": "A região mais afetada é a panturrilha."
+          },
+          {
+            "valor": "coxa",
+            "texto": "A região mais afetada é a coxa."
+          },
+          {
+            "valor": "perna como um todo",
+            "texto": "Os sintomas afetam a perna como um todo."
+          }
         ],
         "aumento_de_temperatura_local_percebido": [
-          true,
-          false
+          {
+            "valor": true,
+            "texto": "Você percebe que a região afetada está mais quente."
+          },
+          {
+            "valor": false,
+            "texto": "Você não percebe aumento de temperatura na região afetada."
+          }
         ],
         "vermelhidao_local_percebida": [
-          true,
-          false
+          {
+            "valor": true,
+            "texto": "Você percebe vermelhidão na região afetada."
+          },
+          {
+            "valor": false,
+            "texto": "Você não percebe vermelhidão na região afetada."
+          }
         ]
       },
       "manifestacoes": [
         {
           "id": "dor",
           "categoria": "sintoma",
-          "tipo": "dor na perna"
+          "tipo": "dor na perna",
+          "texto": "Você sente dor na perna afetada.",
+          "atributos": {}
         },
         {
           "id": "inchaco",
           "categoria": "sintoma",
-          "tipo": "inchaço percebido na perna"
+          "tipo": "inchaço percebido na perna",
+          "texto": "Você percebe inchaço na perna afetada.",
+          "atributos": {}
         }
       ],
       "referencias": [
@@ -211,6 +406,15 @@
     {
       "id": "ulcera_pe_diabetes_daop",
       "nome": "Úlcera no pé em pessoa com diabetes e doença arterial obstrutiva periférica",
+      "faixa_etaria": {
+        "minima": 50,
+        "maxima": 85
+      },
+      "sorteio_manifestacoes": {
+        "quantidade_minima": 1,
+        "com_reposicao": false
+      },
+      "nota_metodologica": "Recorte de úlcera do pé em pessoa com diabetes e história sugestiva de DAOP. A claudicação anterior à percepção da ferida é obrigatória neste piloto para sustentar a suspeita arterial pela anamnese. A DAOP pode ocorrer sem claudicação; sua confirmação exige avaliação complementar. A circunstância da percepção da ferida não comprova causalidade.",
       "antecedentes_pessoais": {
         "doencas": [
           {
@@ -218,10 +422,26 @@
           }
         ]
       },
-      "opcoes_comuns": {
+      "dados_comuns": {
         "historico_de_feridas_anteriores_nos_pes": [
-          true,
-          false
+          {
+            "valor": true,
+            "texto": "Você já teve outras feridas nos pés anteriormente."
+          },
+          {
+            "valor": false,
+            "texto": "Você nunca teve outras feridas nos pés antes desta."
+          }
+        ],
+        "historico_de_claudicacao": [
+          {
+            "valor": "dor_na_panturrilha_ao_caminhar_com_alivio_ao_parar",
+            "texto": "Antes mesmo de perceber a ferida, você já sentia dor na panturrilha da perna correspondente ao pé afetado durante caminhadas. A dor melhorava em poucos minutos quando você parava."
+          },
+          {
+            "valor": "dor_na_coxa_ao_caminhar_com_alivio_ao_parar",
+            "texto": "Antes mesmo de perceber a ferida, você já sentia dor na coxa da perna correspondente ao pé afetado durante caminhadas. A dor melhorava em poucos minutos quando você parava."
+          }
         ]
       },
       "manifestacoes": [
@@ -229,33 +449,79 @@
           "id": "ferida_no_pe",
           "categoria": "lesao",
           "tipo": "ferida no pé",
-          "opcoes": {
+          "texto": "Você tem uma ferida no pé.",
+          "atributos": {
             "lado": [
-              "direito",
-              "esquerdo"
+              {
+                "valor": "direito",
+                "texto": "A ferida está no pé direito."
+              },
+              {
+                "valor": "esquerdo",
+                "texto": "A ferida está no pé esquerdo."
+              }
             ],
             "local": [
-              "em um dos dedos",
-              "na sola, perto dos dedos",
-              "no calcanhar"
+              {
+                "valor": "em um dos dedos",
+                "texto": "A ferida está localizada em um dos dedos do pé."
+              },
+              {
+                "valor": "na sola, perto dos dedos",
+                "texto": "A ferida está localizada na sola do pé, perto dos dedos."
+              },
+              {
+                "valor": "no calcanhar",
+                "texto": "A ferida está localizada no calcanhar."
+              }
             ],
             "semanas_desde_percepcao": [
-              1,
-              2,
-              4
+              {
+                "valor": 1,
+                "texto": "Você percebeu a ferida há uma semana."
+              },
+              {
+                "valor": 2,
+                "texto": "Você percebeu a ferida há duas semanas."
+              },
+              {
+                "valor": 4,
+                "texto": "Você percebeu a ferida há quatro semanas."
+              }
             ],
             "dor_no_local": [
-              true,
-              false
+              {
+                "valor": true,
+                "texto": "Você sente dor no local da ferida."
+              },
+              {
+                "valor": false,
+                "texto": "Você não sente dor no local da ferida."
+              }
             ],
             "dormencia_no_pe_afetado": [
-              true,
-              false
+              {
+                "valor": true,
+                "texto": "Você sente dormência no pé afetado."
+              },
+              {
+                "valor": false,
+                "texto": "Você não sente dormência no pé afetado."
+              }
             ],
             "circunstancia_da_percepcao": [
-              "percebeu a ferida após atrito com um calçado",
-              "percebeu a ferida após um pequeno trauma no pé",
-              "percebeu a ferida sem identificar um acontecimento que a antecedesse"
+              {
+                "valor": "percebeu a ferida após atrito com um calçado",
+                "texto": "Você percebeu a ferida após o atrito com um calçado."
+              },
+              {
+                "valor": "percebeu a ferida após um pequeno trauma no pé",
+                "texto": "Você percebeu a ferida após um pequeno trauma no pé."
+              },
+              {
+                "valor": "percebeu a ferida sem identificar um acontecimento que a antecedesse",
+                "texto": "Você percebeu a ferida sem identificar um acontecimento anterior relacionado a ela."
+              }
             ]
           }
         }
@@ -285,44 +551,109 @@
           "documento": "Brazilian Society of Angiology and Vascular Surgery 2023 guidelines on the diabetic foot",
           "doi": "10.1590/1677-5449.202300872",
           "fundamenta": "Relevância do histórico de ulceração, neuropatia periférica e pequenos traumas relacionados ao desenvolvimento de úlceras nos pés."
+        },
+        {
+          "documento": "The intersocietal IWGDF, ESVS, SVS guidelines on peripheral artery disease in people with diabetes and a foot ulcer",
+          "doi": "10.1002/dmrr.3686",
+          "fundamenta": "Relevância da história clínica vascular, inclusive claudicação, e da avaliação complementar. A ausência de claudicação não exclui DAOP em pessoas com diabetes e úlcera no pé."
         }
       ]
     },
     {
       "id": "estenose_carotidea_amaurose_fugaz",
       "nome": "Estenose carotídea sintomática com amaurose fugaz",
+      "faixa_etaria": {
+        "minima": 55,
+        "maxima": 85
+      },
+      "sorteio_manifestacoes": {
+        "quantidade_minima": 1,
+        "com_reposicao": false
+      },
+      "nota_metodologica": "Recorte de perda visual monocular transitória típica, com início súbito, sem dor ocular e recuperação completa. Os atributos descrevem o episódio mais recente; episódios anteriores podem ter características desconhecidas. Sintomas associados não definidos não devem ser interpretados como ausentes.",
+      "dados_comuns": {},
       "manifestacoes": [
         {
           "id": "perda_visual_monocular",
           "categoria": "evento",
           "tipo": "perda transitória da visão de um olho",
-          "fixos": {
-            "inicio": "súbito",
-            "dor_ocular": false,
-            "recuperacao_visual": "completa"
-          },
-          "opcoes": {
+          "texto": "Você teve perda temporária da visão em um dos olhos.",
+          "atributos": {
             "olho_afetado": [
-              "direito",
-              "esquerdo"
+              {
+                "valor": "direito",
+                "texto": "O episódio mais recente afetou o olho direito."
+              },
+              {
+                "valor": "esquerdo",
+                "texto": "O episódio mais recente afetou o olho esquerdo."
+              }
+            ],
+            "inicio": [
+              {
+                "valor": "súbito",
+                "texto": "A perda da visão aconteceu de repente."
+              }
+            ],
+            "dor_ocular": [
+              {
+                "valor": false,
+                "texto": "Você não sentiu dor no olho durante o episódio."
+              }
+            ],
+            "recuperacao_visual": [
+              {
+                "valor": "completa",
+                "texto": "Sua visão voltou completamente ao normal após o episódio."
+              }
             ],
             "duracao_minutos": [
-              2,
-              5,
-              10
+              {
+                "valor": 2,
+                "texto": "O episódio durou aproximadamente dois minutos."
+              },
+              {
+                "valor": 5,
+                "texto": "O episódio durou aproximadamente cinco minutos."
+              },
+              {
+                "valor": 10,
+                "texto": "O episódio durou aproximadamente dez minutos."
+              }
             ],
             "dias_desde_o_evento": [
-              3,
-              7,
-              14
+              {
+                "valor": 3,
+                "texto": "O episódio mais recente aconteceu há três dias."
+              },
+              {
+                "valor": 7,
+                "texto": "O episódio mais recente aconteceu há sete dias."
+              },
+              {
+                "valor": 14,
+                "texto": "O episódio mais recente aconteceu há quatorze dias."
+              }
             ],
             "extensao_da_perda_visual": [
-              "perda parcial da visão do olho afetado",
-              "perda completa da visão do olho afetado"
+              {
+                "valor": "perda parcial da visão do olho afetado",
+                "texto": "Você perdeu parcialmente a visão do olho afetado."
+              },
+              {
+                "valor": "perda completa da visão do olho afetado",
+                "texto": "Você perdeu completamente a visão do olho afetado."
+              }
             ],
             "episodios_anteriores_semelhantes": [
-              true,
-              false
+              {
+                "valor": true,
+                "texto": "Antes do episódio mais recente, você já teve outros episódios semelhantes de perda temporária da visão."
+              },
+              {
+                "valor": false,
+                "texto": "Antes do episódio mais recente, você nunca tinha tido uma perda temporária da visão semelhante."
+              }
             ]
           }
         }

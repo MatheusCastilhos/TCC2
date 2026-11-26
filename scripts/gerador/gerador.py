@@ -4,308 +4,614 @@ from pathlib import Path
 
 
 PASTA_CATALOGOS = Path(__file__).resolve().parent / "catalogos"
-MAX_ANTECEDENTES_ADICIONAIS = 2
-
-FAIXAS_ETARIAS = {
-    "varizes_sintomaticas": (18, 85),
-    "daop_claudicacao_intermitente": (50, 85),
-    "tvp_aguda_unilateral": (18, 85),
-    "ulcera_pe_diabetes_daop": (50, 85),
-    "estenose_carotidea_amaurose_fugaz": (55, 85),
-}
-
-IDADE_MINIMA_APOSENTADORIA = 60
-IDADE_MINIMA_ESCOLARIDADE = {
-    "ensino superior completo": 21,
-    "pós-graduação completa": 23,
-}
-
-TRABALHO_REMUNERADO = "exerce atividade remunerada"
-APOSENTADO = "está aposentado e não exerce atividade remunerada"
-SEM_RENDA = "sem renda pessoal"
 
 
+# ============================================================
+# FUNÇÕES AUXILIARES
+# ============================================================
+
+#Função que carrega o catálogo de dados a partir de um arquivo JSON.
 def carregar_catalogo(nome_arquivo):
     caminho = PASTA_CATALOGOS / nome_arquivo
+
     with caminho.open(encoding="utf-8") as arquivo:
         return json.load(arquivo)
 
-
-def sortear_campos(opcoes, *, manter_desconhecidos=False):
-    campos = {}
-
-    for nome, valores in opcoes.items():
-        valor = random.choice(valores)
-        if valor is not None or manter_desconhecidos:
-            campos[nome] = valor
-
-    return campos
-
-
-def sortear_identidade(id_diagnostico, catalogo):
-    sexo = random.choice(["masculino", "feminino"])
-    chave = "prenomes_masculinos" if sexo == "masculino" else "prenomes_femininos"
-    idade_minima, idade_maxima = FAIXAS_ETARIAS[id_diagnostico]
-
+#Função que extrai o valor e o texto de uma opção, retornando um dicionário com essas informações.
+def extrair_opcao(opcao):
     return {
-        "nome": random.choice(catalogo[chave]).capitalize(),
-        "sobrenome": random.choice(catalogo["sobrenomes"]).capitalize(),
-        "idade": random.randint(idade_minima, idade_maxima),
-        "sexo": sexo,
+        "valor": opcao["valor"],
+        "texto": opcao["texto"],
     }
 
+#Função que sorteia uma opção aleatória a partir de uma lista de opções.
+def sortear_opcao(opcoes):
+    return extrair_opcao(random.choice(opcoes))
 
-def sortear_manifestacoes(diagnostico, regra):
-    disponiveis = diagnostico["manifestacoes"]
-    quantidade = random.randint(regra["quantidade_minima"], len(disponiveis))
+#Função que sorteia os campos de um dicionário de atributos.
+def sortear_campos(atributos):
+    return {
+        nome: sortear_opcao(opcoes)
+        for nome, opcoes in atributos.items()
+    }
 
-    if regra["com_reposicao"]:
-        selecionadas = random.choices(disponiveis, k=quantidade)
-    else:
-        selecionadas = random.sample(disponiveis, k=quantidade)
+#Função que verifica a elegibilidade de um item com base nas regras de elegibilidade e na identidade fornecida.
+def verificar_elegibilidade(item, identidade):
+    regras = item.get("elegibilidade", {})
 
-    manifestacoes = []
-    for item in selecionadas:
-        detalhes = dict(item.get("fixos", {}))
-        detalhes.update(sortear_campos(item.get("opcoes", {})))
+    if "sexo" in regras:
+        if identidade["sexo"] != regras["sexo"]:
+            return False
 
-        manifestacoes.append({
-            "id": item["id"],
-            "categoria": item["categoria"],
-            "tipo": item["tipo"],
-            "detalhes": detalhes,
-        })
+    if "idade_minima" in regras:
+        if identidade["idade"] < regras["idade_minima"]:
+            return False
 
-    return manifestacoes
+    if "idade_maxima" in regras:
+        if identidade["idade"] > regras["idade_maxima"]:
+            return False
 
+    return True
 
-def sortear_secao(estados, opcoes, *, obrigatorios=(), max_adicionais=1):
-    """Sorteia o estado da seção e, quando relatada, seus itens."""
-    estado = "relatado" if obrigatorios else random.choice(estados)
-    secao = {"estado": estado}
+#Função que filtra uma lista de opções, retornando apenas aquelas que são elegíveis com base na identidade fornecida.
+def filtrar_elegiveis(opcoes, identidade):
+    return [
+        item for item in opcoes
+        if verificar_elegibilidade(item, identidade)
+    ]
 
-    if estado == "relatado":
-        minimo = 0 if obrigatorios else 1
-        limite = min(max_adicionais, len(opcoes))
-        quantidade = random.randint(minimo, limite)
-        secao["itens"] = list(obrigatorios) + random.sample(opcoes, quantidade)
+#Função que sorteia uma seção de um questionário ou formulário.
+def sortear_secao(estados, opcoes, textos_estados, *, obrigatorios=(), max_adicionais=None):
+    estados = list(estados)
+
+    if not opcoes and not obrigatorios:
+        estados.remove("relatado")
+
+    estado = ("relatado" if obrigatorios else random.choice(estados))
+
+    secao = {"estado": estado, "itens": []}
+
+    if estado != "relatado":
+        secao["texto"] = textos_estados[estado]
+        return secao
+
+    minimo = 0 if obrigatorios else 1
+    
+    maximo = (
+        len(opcoes)
+        if max_adicionais is None
+        else min(max_adicionais, len(opcoes))
+    )
+
+    quantidade = random.randint(minimo, maximo)
+
+    secao["itens"] = (
+        list(obrigatorios)
+        + random.sample(opcoes, quantidade)
+    )
 
     return secao
 
 
-def sortear_doencas(diagnostico, catalogo, estados):
-    disponiveis = {
-        item["condicao"]: {
+# Impede que eventos pessoais tenham ocorrido antes do nascimento.
+def sortear_tempos(atributos, idade):
+    limites = {
+        "anos_desde_diagnostico": idade,
+        "meses_desde_episodio": idade * 12,
+        "semanas_desde_evento": idade * 52,
+    }
+
+    resultado = {}
+
+    for campo, opcoes in atributos.items():
+        limite = limites.get(campo)
+
+        elegiveis = [
+            opcao for opcao in opcoes
+            if (
+                opcao["valor"] is None
+                or limite is None
+                or opcao["valor"] <= limite
+            )
+        ]
+
+        resultado[campo] = sortear_opcao(elegiveis)
+
+    return resultado
+
+
+# ============================================================
+# IDENTIDADE
+# ============================================================
+
+#Função que sorteia a identidade de um indivíduo com base no diagnóstico e no catálogo de nomes fornecidos.
+def sortear_identidade(diagnostico, catalogo):
+    sexo = random.choice(["masculino", "feminino"])
+
+    chave_nomes = (
+        "prenomes_masculinos"
+        if sexo == "masculino"
+        else "prenomes_femininos"
+    )
+
+    faixa_etaria = diagnostico["faixa_etaria"]
+
+    return {
+        "nome": random.choice(catalogo[chave_nomes]).capitalize(),
+        "sobrenome": random.choice(catalogo["sobrenomes"]).capitalize(),
+        "idade": random.randint(
+            faixa_etaria["minima"],
+            faixa_etaria["maxima"],
+        ),
+        "sexo": sexo,
+    }
+
+
+# ============================================================
+# QUADRO CLÍNICO
+# ============================================================
+
+#Função que sorteia manifestações clínicas com base no diagnóstico fornecido.
+def sortear_manifestacoes(diagnostico):
+    disponiveis = diagnostico["manifestacoes"]
+    regra = diagnostico["sorteio_manifestacoes"]
+
+    quantidade = random.randint(
+        regra["quantidade_minima"],
+        len(disponiveis),
+    )
+
+    if regra["com_reposicao"]:
+        selecionadas = random.choices(
+            disponiveis,
+            k=quantidade,
+        )
+    else:
+        selecionadas = random.sample(
+            disponiveis,
+            k=quantidade,
+        )
+
+    manifestacoes = []
+
+    for item in selecionadas:
+        manifestacoes.append({
             "id": item["id"],
-            "condicao": item["condicao"],
+            "categoria": item["categoria"],
             "tipo": item["tipo"],
-        }
-        for item in catalogo["antecedentes"]
+            "texto": item["texto"],
+            "detalhes": sortear_campos(
+                item.get("atributos", {})
+            ),
+        })
+
+    return manifestacoes
+
+#Função que sorteia o quadro clínico de um diagnóstico, incluindo dados comuns e manifestações clínicas.
+def sortear_quadro_clinico(diagnostico):
+    return {
+        "dados_comuns": sortear_campos(
+            diagnostico.get("dados_comuns", {})
+        ),
+        "manifestacoes": sortear_manifestacoes(
+            diagnostico
+        ),
+    }
+
+
+# ============================================================
+# ANTECEDENTES PESSOAIS
+# ============================================================
+
+# Função que sorteia doenças com base no diagnóstico, catálogo e identidade fornecidos.
+def sortear_doencas(diagnostico, catalogo, identidade):
+    estados = catalogo["estados_do_relato"]
+
+    textos = catalogo["textos_estados_por_secao"]["doencas"]
+
+    disponiveis = {
+        item["condicao"]: item
+        for item in filtrar_elegiveis(
+            catalogo["antecedentes"],
+            identidade,
+        )
     }
 
     obrigatorios = []
+
     for exigido in diagnostico.get("antecedentes_pessoais", {}).get("doencas", []):
-        dados = disponiveis.pop(exigido["condicao"])
-        obrigatorios.append({**dados, **exigido})
+        item = disponiveis.pop(exigido["condicao"])
+        obrigatorios.append(item)
 
-    doencas = sortear_secao(
-        estados,
-        list(disponiveis.values()),
-        obrigatorios=obrigatorios,
-        max_adicionais=MAX_ANTECEDENTES_ADICIONAIS,
+    secao = sortear_secao(estados, list(disponiveis.values()), textos, obrigatorios=obrigatorios)
+
+    registros = []
+
+    for item in secao["itens"]:
+        tempos = catalogo["tempos_dos_antecedentes"][
+            item["tipo"]
+        ]
+
+        registros.append({
+            "id": item["id"],
+            "condicao": item["condicao"],
+            "tipo": item["tipo"],
+            "texto": item["texto"],
+            "detalhes": sortear_tempos(tempos, identidade["idade"])
+        })
+
+    secao["itens"] = registros
+
+    return secao
+
+# Função que sorteia cirurgias com base no catálogo e na identidade fornecidos.
+def sortear_cirurgias(catalogo, identidade):
+    
+    secao = sortear_secao(catalogo["estados_do_relato"], filtrar_elegiveis(catalogo["cirurgias"], identidade),
+        catalogo["textos_estados_por_secao"]["cirurgias"]
     )
 
-    for item in doencas.get("itens", []):
-        tempos = catalogo["tempos_dos_antecedentes"][item["tipo"]]
-        item.update(sortear_campos(tempos, manter_desconhecidos=True))
+    registros = []
 
-    return doencas
+    for item in secao["itens"]:
+        registros.append({
+            "id": item["id"],
+            "procedimento": item["procedimento"],
+            "houve_internacao": item["houve_internacao"],
+            "texto": item["texto"],
+            "detalhes": sortear_tempos(
+                catalogo["tempos_de_cirurgias_e_internacoes"],
+                identidade["idade"],
+            ),
+        })
 
+    secao["itens"] = registros
 
-def sortear_antecedentes(diagnostico, catalogo):
-    estados = list(catalogo["estados_do_relato"])
-    tempos = catalogo["tempos_de_cirurgias_e_internacoes"]
-    doencas = sortear_doencas(diagnostico, catalogo, estados)
+    return secao
 
-    cirurgias = sortear_secao(estados, catalogo["cirurgias"])
-    internacoes_cirurgicas = []
+# Função que sorteia internações com base no catálogo, identidade e cirurgias fornecidos.
+def sortear_internacoes(catalogo, identidade, cirurgias):
+    obrigatorias = []
 
-    if cirurgias["estado"] == "relatado":
-        registros = []
-        for item in cirurgias["itens"]:
-            quando = sortear_campos(tempos, manter_desconhecidos=True)
-            registros.append({**item, **quando})
+    # Cirurgias com internação geram obrigatoriamente
+    # um registro correspondente, sem novo sorteio de tempo.
+    for cirurgia in cirurgias["itens"]:
 
-            if item["houve_internacao"]:
-                internacoes_cirurgicas.append({
-                    "cirurgia_id": item["id"],
-                    "motivo": item["procedimento"],
-                    **quando,
-                })
-
-        cirurgias["itens"] = registros
-
-    internacoes = sortear_secao(
-        estados,
-        catalogo["internacoes_clinicas"],
-        obrigatorios=internacoes_cirurgicas,
-    )
-
-    if internacoes["estado"] == "relatado":
-        registros = []
-        for item in internacoes["itens"]:
-            if "cirurgia_id" in item:
-                registros.append(item)
-            else:
-                quando = sortear_campos(tempos, manter_desconhecidos=True)
-                registros.append({**item, **quando})
-        internacoes["itens"] = registros
-
-    alergias = sortear_secao(estados, catalogo["alergias"])
-    if alergias["estado"] == "relatado":
-        registros = []
-        for item in alergias["itens"]:
-            detalhes = sortear_campos(item["opcoes"], manter_desconhecidos=True)
-            registros.append({
-                "substancia": item["substancia"],
-                **detalhes,
+        if cirurgia["houve_internacao"]:
+            obrigatorias.append({
+                "cirurgia_id": cirurgia["id"],
+                "motivo": cirurgia["procedimento"],
+                "detalhes": cirurgia["detalhes"],
             })
-        alergias["itens"] = registros
+
+    secao = sortear_secao(
+        catalogo["estados_do_relato"],
+        filtrar_elegiveis(catalogo["internacoes_clinicas"], identidade),
+        catalogo["textos_estados_por_secao"]["internacoes"],
+        obrigatorios=obrigatorias,
+    )
+
+    registros = []
+
+    for item in secao["itens"]:
+
+        if "cirurgia_id" in item:
+            registros.append(item)
+            continue
+
+        registros.append({
+            "id": item["id"],
+            "motivo": item["motivo"],
+            "texto": item["texto"],
+            "detalhes": sortear_tempos(
+                catalogo["tempos_de_cirurgias_e_internacoes"],
+                identidade["idade"],
+            ),
+        })
+
+    secao["itens"] = registros
+
+    return secao
+
+# Função que sorteia alergias com base no catálogo e na identidade fornecidos.
+def sortear_alergias(catalogo, identidade):
+    secao = sortear_secao(
+        catalogo["estados_do_relato"],
+        filtrar_elegiveis(catalogo["alergias"], identidade),
+        catalogo["textos_estados_por_secao"]["alergias"],
+    )
+
+    registros = []
+
+    for item in secao["itens"]:
+        registros.append({
+            "id": item["id"],
+            "substancia": item["substancia"],
+            "texto": item["texto"],
+            "detalhes": sortear_campos(
+                item.get("atributos", {})
+            ),
+        })
+
+    secao["itens"] = registros
+
+    return secao
+
+# Função que sorteia antecedentes pessoais, incluindo doenças, cirurgias, internações, alergias e eventos recentes.
+def sortear_antecedentes(diagnostico, catalogo, identidade):
+
+    doencas = sortear_doencas(diagnostico, catalogo, identidade)
+
+    cirurgias = sortear_cirurgias(catalogo, identidade)
+
+    internacoes = sortear_internacoes(catalogo, identidade, cirurgias)
 
     return {
         "doencas": doencas,
         "cirurgias": cirurgias,
         "internacoes": internacoes,
-        "alergias": alergias,
+        "alergias": sortear_alergias(
+            catalogo,
+            identidade,
+        ),
+        "eventos_recentes": sortear_campos(
+            catalogo["eventos_recentes"]
+        ),
     }
 
 
+# ============================================================
+# ANTECEDENTES FAMILIARES
+# ============================================================
+
+# Função que sorteia o histórico familiar com base no catálogo fornecido.
 def sortear_historico_familiar(catalogo):
     opcoes = catalogo["antecedentes_familiares"]
-    estados = list(catalogo["estados_do_relato"])
-    familiar = sortear_secao(estados, opcoes["condicoes"])
 
-    if familiar["estado"] == "relatado":
-        registros = []
-        for item in familiar["itens"]:
-            if item["tipo"] == "evento":
-                campo_idade = "idade_do_familiar_no_evento"
-            else:
-                campo_idade = "idade_do_familiar_no_diagnostico"
+    secao = sortear_secao(catalogo["estados_do_relato"], opcoes["condicoes"],
+        catalogo["textos_estados_por_secao"]["antecedentes_familiares"],
+    )
 
-            registros.append({
-                "parentesco": random.choice(opcoes["parentescos"]),
-                "condicao": item["condicao"],
-                campo_idade: random.choice(
-                    opcoes["idades_do_familiar_no_diagnostico_ou_evento"]
-                ),
-            })
-        familiar["itens"] = registros
+    registros = []
 
-    return familiar
+    for item in secao["itens"]:
+        parentesco = sortear_opcao(opcoes["parentescos"])
 
+        idade = sortear_opcao(opcoes["idades_do_familiar_no_diagnostico_ou_evento"])
+
+        campo_idade = (
+            "idade_do_familiar_no_evento"
+            if item["tipo"] == "evento"
+            else "idade_do_familiar_no_diagnostico"
+        )
+
+        texto = (
+            f"{parentesco['texto']} "
+            f"{item['texto']} "
+            f"{idade['texto']}."
+        )
+
+        registros.append({
+            "parentesco": parentesco["valor"],
+            "condicao": item["condicao"],
+            "tipo": item["tipo"],
+            campo_idade: idade["valor"],
+            "texto": texto,
+        })
+
+    secao["itens"] = registros
+
+    return secao
+
+
+# ============================================================
+# MEDICAMENTOS
+# ============================================================
+
+# Função que sorteia medicamentos com base no catálogo, antecedentes pessoais e identidade fornecidos.
 def sortear_medicamentos(catalogo, antecedentes_pessoais, identidade):
-    doencas = antecedentes_pessoais["doencas"].get("itens", [])
-    ids_doencas = {doenca["id"] for doenca in doencas}
+    
+    doencas = antecedentes_pessoais["doencas"]["itens"]
+
+    ids_doencas = {item["id"] for item in doencas}
+
     elegiveis = []
 
     for medicamento in catalogo["medicamentos"]:
-        antecedente = medicamento.get("requer_antecedente")
-        if antecedente is not None and antecedente not in ids_doencas:
+
+        if not verificar_elegibilidade(medicamento, identidade):
             continue
 
-        # Recorte sintético de elegibilidade para o piloto.
-        if medicamento["id"] == "anticoncepcional_oral":
-            if identidade["sexo"] != "feminino" or not 18 <= identidade["idade"] <= 49:
-                continue
+        antecedente = medicamento.get(
+            "requer_antecedente"
+        )
+
+        if (
+            antecedente is not None
+            and antecedente not in ids_doencas
+        ):
+            continue
 
         elegiveis.append(medicamento)
 
-    estados = list(catalogo["estados_uso_atual"])
+    secao = sortear_secao(
+        catalogo["estados_uso_atual"],
+        elegiveis,
+        catalogo["textos_estados"],
+    )
 
-    if not elegiveis:
-        estados.remove("relatado")
+    registros = []
 
-    estado = random.choice(estados)
-    resultado = {"estado": estado}
+    for item in secao["itens"]:
+        registro = {
+            "finalidade_relatada": item[
+                "finalidade_relatada"
+            ],
+            "texto": item["texto"],
+            "detalhes": sortear_campos(
+                item.get("atributos", {})
+            ),
+        }
 
-    if estado == "relatado":
-        quantidade = random.randint(1, len(elegiveis))
-        resultado["itens"] = []
+        if "classe_relatada" in item:
+            registro["classe_relatada"] = item[
+                "classe_relatada"
+            ]
 
-        for medicamento in random.sample(elegiveis, k=quantidade):
-            relato = {
-                "finalidade_relatada": medicamento["finalidade_relatada"]
-            }
+        registros.append(registro)
 
-            if "nome" in medicamento:
-                lembra_nome = random.choice([True, False])
-                relato["nome"] = medicamento["nome"] if lembra_nome else None
+    secao["itens"] = registros
 
-            if "classe_relatada" in medicamento:
-                relato["classe_relatada"] = medicamento["classe_relatada"]
+    return secao
 
-            resultado["itens"].append(relato)
+
+# ============================================================
+# HÁBITOS DE VIDA
+# ============================================================
+
+# Função que sorteia os atributos de tabagismo.
+def sortear_atributos_tabagismo(atributos, identidade, restricoes):
+
+    resultado = sortear_campos({
+        campo: opcoes
+        for campo, opcoes in atributos.items()
+        if campo != "anos_de_tabagismo"
+    })
+
+    if "anos_de_tabagismo" not in atributos:
+        return resultado
+
+    meses_desde_que_parou = resultado.get("meses_desde_que_parou", {"valor": 0})["valor"]
+
+    idade_minima_inicio = restricoes["idade_minima_inicio"]
+
+    maximo_meses = ((identidade["idade"] - idade_minima_inicio) * 12 - meses_desde_que_parou)
+
+    elegiveis = [
+        opcao
+        for opcao in atributos["anos_de_tabagismo"]
+        if (
+            opcao["valor"] is None
+            or opcao["valor"] * 12 <= maximo_meses
+        )
+    ]
+
+    resultado["anos_de_tabagismo"] = sortear_opcao(
+        elegiveis
+    )
 
     return resultado
 
-def sortear_habitos(catalogo):
+# Função que sorteia os hábitos de vida com base no catálogo e na identidade fornecidos.
+def sortear_habitos(catalogo, identidade):
     habitos = []
 
     for item in catalogo["habitos"]:
-        habito = {"tipo": item["id"], "nome": item["nome"]}
-        habito.update(sortear_campos(item.get("opcoes", {})))
+        habito = {
+            "tipo": item["id"],
+            "nome": item["nome"],
+        }
+
+        atributos = dict(
+            item.get("atributos", {})
+        )
 
         if "perfis" in item:
-            perfil = random.choice(item["perfis"])
+            perfil = random.choice(
+                filtrar_elegiveis(
+                    item["perfis"],
+                    identidade,
+                )
+            )
+
             habito["situacao"] = perfil["situacao"]
-            habito.update(sortear_campos(perfil.get("opcoes", {})))
+            habito["texto"] = perfil["texto"]
+
+            atributos.update(
+                perfil.get("atributos", {})
+            )
+
+        if item["id"] == "tabagismo":
+            detalhes = sortear_atributos_tabagismo(
+                atributos,
+                identidade,
+                item["restricoes"],
+            )
+        else:
+            detalhes = sortear_campos(atributos)
+
+        habito["detalhes"] = detalhes
 
         habitos.append(habito)
 
     return habitos
 
 
-def sortear_trabalho(idade, catalogo):
-    situacoes = catalogo["situacoes"]
-    if idade < IDADE_MINIMA_APOSENTADORIA:
-        situacoes = [item for item in situacoes if item != APOSENTADO]
+# ============================================================
+# PERFIL PSICOSSOCIAL
+# ============================================================
 
-    situacao = random.choice(situacoes)
-    trabalho = {"situacao": situacao}
+# Função que sorteia o trabalho e a situação ocupacional com base no catálogo e na identidade fornecidos.
+def sortear_trabalho(catalogo, identidade):
+    situacao = random.choice(filtrar_elegiveis(catalogo["situacoes"], identidade))
 
-    if situacao == TRABALHO_REMUNERADO:
-        ocupacao = random.choice(catalogo["ocupacoes_remuneradas"])
-        trabalho.update({
-            "ocupacao": ocupacao["ocupacao"],
-            "modalidade": random.choice(ocupacao["modalidades"]),
-            "rotina": ocupacao["rotina"],
-        })
+    trabalho = {"situacao": extrair_opcao(situacao)}
 
-    return trabalho
+    if situacao["requer_perfil_ocupacional"]:
+        perfil = random.choice(
+            filtrar_elegiveis(catalogo["perfis_ocupacionais"], identidade))
 
+        trabalho["perfil_ocupacional"] = extrair_opcao(perfil)
 
-def sortear_psicossocial(idade, catalogo):
-    escolaridades = [
-        item for item in catalogo["escolaridade"]
-        if idade >= IDADE_MINIMA_ESCOLARIDADE.get(item, 0)
-    ]
+        modalidades = [
+            item
+            for item in catalogo["modalidades"]
+            if item["valor"] in perfil[
+                "modalidades_permitidas"
+            ]
+        ]
 
-    trabalho = sortear_trabalho(idade, catalogo["trabalho"])
+        trabalho["modalidade"] = sortear_opcao(modalidades)
+
+    return trabalho, situacao["requer_renda_pessoal"]
+
+# Função que sorteia o perfil psicossocial com base no catálogo e na identidade fornecidos.
+def sortear_psicossocial(catalogo, identidade):
+    escolaridades = filtrar_elegiveis(catalogo["escolaridade"], identidade)
+
+    trabalho, requer_renda = sortear_trabalho(catalogo["trabalho"], identidade)
+
     rendas = catalogo["renda_pessoal_mensal"]["faixas"]
 
-    if trabalho["situacao"] in (TRABALHO_REMUNERADO, APOSENTADO):
-        rendas = [faixa for faixa in rendas if faixa != SEM_RENDA]
+    if requer_renda:
+        rendas = [
+            item
+            for item in rendas
+            if item["valor"] != "sem renda pessoal"
+        ]
 
     return {
-        "escolaridade": random.choice(escolaridades),
-        "zona_de_moradia": random.choice(catalogo["zona_de_moradia"]),
+        "escolaridade": sortear_opcao(escolaridades),
+        "zona_de_moradia": sortear_opcao(catalogo["zona_de_moradia"]),
         "trabalho": trabalho,
-        "renda_pessoal_mensal": random.choice(rendas),
+        "renda_pessoal_mensal": sortear_opcao(rendas),
+    }
+
+# Função que sorteia a interação inicial com base no catálogo fornecido.
+def sortear_interacao(catalogo):
+    return {
+        "abertura_inicial": sortear_opcao(catalogo["abertura_inicial"]),
+        "confianca_inicial": sortear_opcao(catalogo["confianca_inicial"]),
     }
 
 
+# ============================================================
+# GERAÇÃO DO PRONTUÁRIO OCULTO
+# ============================================================
+
+# Função que gera um caso clínico completo.
 def gerar_caso():
+    
     diagnosticos = carregar_catalogo("diagnosticos.json")
     nomes = carregar_catalogo("nomes.json")
     antecedentes = carregar_catalogo("antecedentes.json")
@@ -314,118 +620,39 @@ def gerar_caso():
     psicossocial = carregar_catalogo("psicossocial.json")
 
     diagnostico = random.choice(diagnosticos["diagnosticos"])
-    identidade = sortear_identidade(diagnostico["id"], nomes)
-    antecedentes_pessoais = sortear_antecedentes(diagnostico, antecedentes)
+
+    identidade = sortear_identidade(diagnostico, nomes)
+
+    antecedentes_pessoais = sortear_antecedentes(diagnostico, antecedentes, identidade)
 
     return {
         "identidade": identidade,
-        "diagnostico_referencia": {
-            "id": diagnostico["id"],
-            "nome": diagnostico["nome"],
-        },
-        "dados_comuns": sortear_campos(diagnostico.get("opcoes_comuns", {})),
-        "manifestacoes": sortear_manifestacoes(
-            diagnostico, diagnosticos["sorteio_manifestacoes"]
-        ),
+
+        "diagnostico_referencia": {"id": diagnostico["id"], "nome": diagnostico["nome"]},
+
+        "quadro_clinico": sortear_quadro_clinico(diagnostico),
+
         "antecedentes_pessoais": antecedentes_pessoais,
+
         "antecedentes_familiares": sortear_historico_familiar(antecedentes),
-        "medicamentos": sortear_medicamentos(
-            medicamentos, antecedentes_pessoais, identidade
-        ),
-        "habitos": sortear_habitos(habitos),
-        "psicossocial": sortear_psicossocial(
-            identidade["idade"], psicossocial["psicossocial"]
-        ),
-        "interacao": sortear_campos(psicossocial["interacao"]),
+
+        "medicamentos": sortear_medicamentos(medicamentos, antecedentes_pessoais, identidade),
+
+        "habitos": sortear_habitos(habitos, identidade),
+
+        "psicossocial": sortear_psicossocial(psicossocial["psicossocial"], identidade),
+
+        "interacao": sortear_interacao(psicossocial["interacao"])
     }
 
 
-def imprimir_campos(campos, ignorar=()):
-    for chave, valor in campos.items():
-        if chave in ignorar:
-            continue
+# ============================================================
+# TESTE INDEPENDENTE DO GERADOR
+# ============================================================
 
-        rotulo = chave.replace("_", " ").capitalize()
-
-        if valor is None:
-            valor = "não sabe informar"
-        elif isinstance(valor, bool):
-            valor = "sim" if valor else "não"
-        elif isinstance(valor, str):
-            valor = valor.replace("_", " ")
-
-        print(f"  {rotulo}: {valor}")
-
-
-def imprimir_secao(titulo, secao, campo_principal):
-    print(f"\n{titulo}:")
-
-    if secao["estado"] == "negado":
-        print("  O paciente nega antecedentes conhecidos nesta seção.")
-    elif secao["estado"] == "desconhecido":
-        print("  O paciente não sabe informar.")
-    else:
-        for item in secao["itens"]:
-            print(f"- {item[campo_principal]}")
-            imprimir_campos(item, ignorar=(campo_principal, "id", "cirurgia_id"))
-
-
+# Função que imprime o caso clínico gerado em formato JSON.
 def imprimir_caso(caso):
-    identidade = caso["identidade"]
-    print(f"Nome: {identidade['nome']} {identidade['sobrenome']}")
-    print(f"Idade: {identidade['idade']} anos")
-    print(f"Sexo: {identidade['sexo']}")
-    print(f"\nDiagnóstico: {caso['diagnostico_referencia']['nome']}")
-
-    if caso["dados_comuns"]:
-        print("\nDados do episódio:")
-        imprimir_campos(caso["dados_comuns"])
-
-    print("\nManifestações:")
-    for item in caso["manifestacoes"]:
-        print(f"- {item['tipo']}")
-        imprimir_campos(item["detalhes"])
-
-    pessoais = caso["antecedentes_pessoais"]
-    imprimir_secao("Doenças e eventos prévios", pessoais["doencas"], "condicao")
-    imprimir_secao("Cirurgias", pessoais["cirurgias"], "procedimento")
-    imprimir_secao("Internações", pessoais["internacoes"], "motivo")
-    imprimir_secao("Alergias", pessoais["alergias"], "substancia")
-    imprimir_secao(
-        "Histórico familiar", caso["antecedentes_familiares"], "condicao"
-    )
-
-    print("\nMedicamentos em uso:")
-    medicamentos = caso["medicamentos"]
-
-    if medicamentos["estado"] == "negado":
-        print("  O paciente afirma que não usa medicamentos atualmente.")
-    elif medicamentos["estado"] == "desconhecido":
-        print("  O paciente não sabe informar se usa medicamentos.")
-    else:
-        for item in medicamentos["itens"]:
-            print(f"- Finalidade: {item['finalidade_relatada']}")
-            imprimir_campos(item, ignorar=("finalidade_relatada",))
-
-    print("\nHábitos:")
-    for item in caso["habitos"]:
-        print(f"- {item['nome']}")
-        imprimir_campos(item, ignorar=("tipo", "nome"))
-
-    print("\nPerfil psicossocial:")
-    perfil = caso["psicossocial"]
-    imprimir_campos(perfil, ignorar=("trabalho",))
-    print("\nTrabalho:")
-    imprimir_campos(perfil["trabalho"])
-
-    print("\nInteração inicial:")
-    for chave, rotulo in (
-        ("abertura_inicial", "Abertura"),
-        ("confianca_inicial", "Confiança"),
-    ):
-        nivel = caso["interacao"][chave]
-        print(f"  {rotulo}: {nivel['valor']}/5. {nivel['descricao']}")
-
+    print(json.dumps(caso, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
     imprimir_caso(gerar_caso())

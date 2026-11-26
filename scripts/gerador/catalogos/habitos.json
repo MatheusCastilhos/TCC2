@@ -1,26 +1,68 @@
 {
-  "versao": 1,
-  "nota_metodologica": "Os valores são opções sintéticas para variar os casos de ensino. As frequências de sorteio e as quantidades não representam estimativas populacionais.",
-    "observacao": "Para a próxima revisão: considerar anos de tabagismo e quantidade de bebida por ocasião. O Vigitel fundamenta as perguntas sobre tipo, frequência e duração do exercício e sobre consumo semanal de frutas e hortaliças. A frequência semanal de ultraprocessados é uma simplificação do simulador. Para sono, priorizar horas por noite.",
+  "versao": 2,
+  "nota_metodologica": "Os valores representam opções sintéticas para variar os hábitos dos pacientes simulados. As frequências e quantidades sorteadas não representam distribuições populacionais, recomendações de saúde ou limites de segurança. Cada atributo contém um valor estruturado e sua representação textual. O valor null representa uma informação desconhecida. A ausência de exercício físico regular não implica imobilidade ou ausência de atividades cotidianas.",
   "habitos": [
     {
       "id": "tabagismo",
       "nome": "Tabagismo",
+      "nota_metodologica": "A idade mínima de início do tabagismo é uma restrição sintética do piloto. A duração do hábito deve ser compatível com a idade do paciente e, no caso de ex-fumantes, com o tempo desde a interrupção.",
+      "restricoes": {
+        "idade_minima_inicio": 15
+      },
       "perfis": [
         {
-          "situacao": "nunca_fumou"
+          "situacao": "nunca_fumou",
+          "texto": "Você nunca fumou cigarros.",
+          "atributos": {}
         },
         {
           "situacao": "fumante_atual",
-          "opcoes": {
-            "cigarros_por_dia": [3, 5, 10, 20]
+          "texto": "Você fuma cigarros atualmente.",
+          "atributos": {
+            "cigarros_por_dia": [
+              {"valor": 3, "texto": "Você fuma aproximadamente três cigarros por dia."},
+              {"valor": 5, "texto": "Você fuma aproximadamente cinco cigarros por dia."},
+              {"valor": 10, "texto": "Você fuma aproximadamente dez cigarros por dia."},
+              {"valor": 20, "texto": "Você fuma aproximadamente vinte cigarros por dia."}
+            ],
+            "anos_de_tabagismo": [
+              {"valor": 1, "texto": "Você fuma há aproximadamente um ano."},
+              {"valor": 3, "texto": "Você fuma há aproximadamente três anos."},
+              {"valor": 5, "texto": "Você fuma há aproximadamente cinco anos."},
+              {"valor": 10, "texto": "Você fuma há aproximadamente dez anos."},
+              {"valor": 20, "texto": "Você fuma há aproximadamente vinte anos."},
+              {"valor": 30, "texto": "Você fuma há aproximadamente trinta anos."},
+              {"valor": 40, "texto": "Você fuma há aproximadamente quarenta anos."},
+              {"valor": null, "texto": "Você não sabe informar há quanto tempo fuma."}
+            ]
           }
         },
         {
           "situacao": "ex_fumante",
-          "opcoes": {
-            "cigarros_por_dia_quando_fumava": [3, 5, 10, 20],
-            "meses_desde_que_parou": [3, 6, 12, 24]
+          "texto": "Você fumava cigarros, mas não fuma atualmente.",
+          "atributos": {
+            "cigarros_por_dia_quando_fumava": [
+              {"valor": 3, "texto": "Você fumava aproximadamente três cigarros por dia."},
+              {"valor": 5, "texto": "Você fumava aproximadamente cinco cigarros por dia."},
+              {"valor": 10, "texto": "Você fumava aproximadamente dez cigarros por dia."},
+              {"valor": 20, "texto": "Você fumava aproximadamente vinte cigarros por dia."}
+            ],
+            "meses_desde_que_parou": [
+              {"valor": 3, "texto": "Você parou de fumar há três meses."},
+              {"valor": 6, "texto": "Você parou de fumar há seis meses."},
+              {"valor": 12, "texto": "Você parou de fumar há um ano."},
+              {"valor": 24, "texto": "Você parou de fumar há dois anos."}
+            ],
+            "anos_de_tabagismo": [
+              {"valor": 1, "texto": "Você fumou durante aproximadamente um ano."},
+              {"valor": 3, "texto": "Você fumou durante aproximadamente três anos."},
+              {"valor": 5, "texto": "Você fumou durante aproximadamente cinco anos."},
+              {"valor": 10, "texto": "Você fumou durante aproximadamente dez anos."},
+              {"valor": 20, "texto": "Você fumou durante aproximadamente vinte anos."},
+              {"valor": 30, "texto": "Você fumou durante aproximadamente trinta anos."},
+              {"valor": 40, "texto": "Você fumou durante aproximadamente quarenta anos."},
+              {"valor": null, "texto": "Você não sabe informar durante quantos anos fumou."}
+            ]
           }
         }
       ]
@@ -28,15 +70,40 @@
     {
       "id": "alcool",
       "nome": "Consumo de álcool",
+      "nota_metodologica": "As porções correspondem às unidades habituais de consumo definidas para cada bebida, não necessariamente a doses-padrão de álcool.",
       "perfis": [
         {
-          "situacao": "nao_consume_atualmente"
+          "situacao": "nao_consume_atualmente",
+          "texto": "Você não consome bebidas alcoólicas atualmente.",
+          "atributos": {}
         },
         {
           "situacao": "consome_atualmente",
-          "opcoes": {
-            "bebida_habitual": ["cerveja", "vinho"],
-            "ocasioes_por_mes": [1, 2, 4, 8]
+          "texto": "Você consome bebidas alcoólicas.",
+          "atributos": {
+            "bebida_habitual": [
+              {
+                "valor": "cerveja",
+                "texto": "Você costuma beber cerveja em latas de 350 mL."
+              },
+              {
+                "valor": "vinho",
+                "texto": "Você costuma beber vinho em taças de aproximadamente 150 mL."
+              }
+            ],
+            "ocasioes_por_mes": [
+              {"valor": 1, "texto": "Você bebe aproximadamente uma vez por mês."},
+              {"valor": 2, "texto": "Você bebe aproximadamente duas vezes por mês."},
+              {"valor": 4, "texto": "Você bebe aproximadamente quatro vezes por mês."},
+              {"valor": 8, "texto": "Você bebe aproximadamente oito vezes por mês."}
+            ],
+            "porcoes_por_ocasiao": [
+              {"valor": 1, "texto": "Em cada ocasião, você costuma consumir uma porção da bebida descrita."},
+              {"valor": 2, "texto": "Em cada ocasião, você costuma consumir duas porções da bebida descrita."},
+              {"valor": 3, "texto": "Em cada ocasião, você costuma consumir três porções da bebida descrita."},
+              {"valor": 5, "texto": "Em cada ocasião, você costuma consumir cinco porções da bebida descrita."},
+              {"valor": null, "texto": "Você não sabe estimar quanto costuma beber em cada ocasião."}
+            ]
           }
         }
       ]
@@ -46,14 +113,31 @@
       "nome": "Atividade física no tempo livre",
       "perfis": [
         {
-          "situacao": "nao_pratica_exercicio_regular"
+          "situacao": "nao_pratica_exercicio_regular",
+          "texto": "Você não pratica exercícios físicos regularmente no tempo livre.",
+          "atributos": {}
         },
         {
           "situacao": "pratica_exercicio_regular",
-          "opcoes": {
-            "atividade_habitual": ["caminhada", "bicicleta", "musculação"],
-            "dias_por_semana": [1, 2, 3, 5],
-            "minutos_por_sessao": [15, 30, 45, 60]
+          "texto": "Você pratica exercícios físicos regularmente no tempo livre.",
+          "atributos": {
+            "atividade_habitual": [
+              {"valor": "caminhada", "texto": "Sua atividade física habitual é a caminhada."},
+              {"valor": "bicicleta", "texto": "Sua atividade física habitual é andar de bicicleta."},
+              {"valor": "musculação", "texto": "Sua atividade física habitual é a musculação."}
+            ],
+            "dias_por_semana": [
+              {"valor": 1, "texto": "Você pratica essa atividade uma vez por semana."},
+              {"valor": 2, "texto": "Você pratica essa atividade duas vezes por semana."},
+              {"valor": 3, "texto": "Você pratica essa atividade três vezes por semana."},
+              {"valor": 5, "texto": "Você pratica essa atividade cinco vezes por semana."}
+            ],
+            "minutos_por_sessao": [
+              {"valor": 15, "texto": "Cada sessão dura aproximadamente quinze minutos."},
+              {"valor": 30, "texto": "Cada sessão dura aproximadamente trinta minutos."},
+              {"valor": 45, "texto": "Cada sessão dura aproximadamente quarenta e cinco minutos."},
+              {"valor": 60, "texto": "Cada sessão dura aproximadamente uma hora."}
+            ]
           }
         }
       ]
@@ -61,21 +145,71 @@
     {
       "id": "alimentacao",
       "nome": "Alimentação",
-      "opcoes": {
-        "refeicoes_por_dia": [2, 3, 4, 5],
-        "frutas_dias_por_semana": [0, 2, 4, 7],
-        "verduras_legumes_dias_por_semana": [0, 2, 4, 7],
-        "ultraprocessados_dias_por_semana": [0, 2, 4, 7]
+      "atributos": {
+        "refeicoes_por_dia": [
+          {"valor": 2, "texto": "Você costuma fazer duas refeições por dia."},
+          {"valor": 3, "texto": "Você costuma fazer três refeições por dia."},
+          {"valor": 4, "texto": "Você costuma fazer quatro refeições por dia."},
+          {"valor": 5, "texto": "Você costuma fazer cinco refeições por dia."}
+        ],
+        "frutas_dias_por_semana": [
+          {"valor": 0, "texto": "Você não costuma consumir frutas."},
+          {"valor": 2, "texto": "Você costuma consumir frutas em dois dias da semana."},
+          {"valor": 4, "texto": "Você costuma consumir frutas em quatro dias da semana."},
+          {"valor": 7, "texto": "Você costuma consumir frutas todos os dias."}
+        ],
+        "verduras_legumes_dias_por_semana": [
+          {"valor": 0, "texto": "Você não costuma consumir verduras ou legumes."},
+          {"valor": 2, "texto": "Você costuma consumir verduras ou legumes em dois dias da semana."},
+          {"valor": 4, "texto": "Você costuma consumir verduras ou legumes em quatro dias da semana."},
+          {"valor": 7, "texto": "Você costuma consumir verduras ou legumes todos os dias."}
+        ],
+        "ultraprocessados_dias_por_semana": [
+          {"valor": 0, "texto": "Você não costuma consumir alimentos ultraprocessados."},
+          {"valor": 2, "texto": "Você costuma consumir alimentos ultraprocessados em dois dias da semana."},
+          {"valor": 4, "texto": "Você costuma consumir alimentos ultraprocessados em quatro dias da semana."},
+          {"valor": 7, "texto": "Você costuma consumir alimentos ultraprocessados todos os dias."}
+        ]
       }
     },
     {
       "id": "sono",
       "nome": "Sono",
-      "opcoes": {
-        "horas_por_noite": [5, 6, 7, 8, 9],
-        "dificuldade_para_adormecer": [true, false],
-        "despertares_por_noite": [0, 1, 2, 3]
+      "atributos": {
+        "horas_por_noite": [
+          {"valor": 5, "texto": "Você costuma dormir aproximadamente cinco horas por noite."},
+          {"valor": 6, "texto": "Você costuma dormir aproximadamente seis horas por noite."},
+          {"valor": 7, "texto": "Você costuma dormir aproximadamente sete horas por noite."},
+          {"valor": 8, "texto": "Você costuma dormir aproximadamente oito horas por noite."},
+          {"valor": 9, "texto": "Você costuma dormir aproximadamente nove horas por noite."}
+        ],
+        "dificuldade_para_adormecer": [
+          {"valor": true, "texto": "Você costuma ter dificuldade para pegar no sono."},
+          {"valor": false, "texto": "Você não costuma ter dificuldade para pegar no sono."}
+        ],
+        "despertares_por_noite": [
+          {"valor": 0, "texto": "Você não costuma acordar durante a noite."},
+          {"valor": 1, "texto": "Você costuma acordar uma vez durante a noite."},
+          {"valor": 2, "texto": "Você costuma acordar duas vezes durante a noite."},
+          {"valor": 3, "texto": "Você costuma acordar três vezes durante a noite."}
+        ]
       }
+    }
+  ],
+  "referencias": [
+    {
+      "documento": "Vigitel Brasil 2006-2024",
+      "url": "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/svsa/vigitel/vigitel-brasil-2006-2024.pdf",
+      "fundamenta": "Investigação de hábitos relacionados ao tabagismo, consumo de álcool, atividade física e alimentação."
+    },
+    {
+      "documento": "Ministério da Saúde — Linhas de Cuidado: Transtornos por uso de álcool no adulto",
+      "url": "https://linhasdecuidado.saude.gov.br/portal/transtornos-por-uso-de-alcool-no-adulto/unidade-de-atencao-primaria/vigilancia-saude/",
+      "fundamenta": "Investigação da frequência e da quantidade habitual de consumo de bebidas alcoólicas."
+    },
+    {
+      "documento": "Ministério da Saúde — Nota Técnica Conjunta nº 263/2024",
+      "fundamenta": "Definição de dose-padrão de bebida alcoólica como dez gramas de álcool puro."
     }
   ]
 }

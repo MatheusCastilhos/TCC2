@@ -1,144 +1,325 @@
 {
-  "versao": 2,
-  "nota_metodologica": "Catálogo de fatos que o paciente pode relatar durante a anamnese. Procedimentos, combinações e opções de tempo são exemplos sintéticos para o piloto. As referências documentam a relevância das informações clínicas.",
-
+  "versao": 3,
+  "nota_metodologica": "Catálogo de fatos que o paciente pode relatar durante a anamnese. Os procedimentos, combinações, períodos, valores discretos e regras de sorteio são escolhas sintéticas do piloto, não distribuições epidemiológicas. Cada opção de atributo associa valor estruturado e representação textual. Os valores referentes ao tempo transcorrido e à idade dos familiares em eventos clínicos representam estimativas do relato do paciente, não necessariamente informações exatas. O valor null indica desconhecimento explícito. Um estado relatado indica pelo menos um fato conhecido, sem negar fatos não selecionados. As referências fundamentam a relevância clínica das informações, não a frequência de sorteio. A janela de quatro semanas dos eventos recentes é uma escolha metodológica e não estabelece causalidade ou precedência em relação ao quadro clínico atual.",
   "estados_do_relato": {
     "relatado": "O paciente conhece e pode relatar pelo menos um item desta seção.",
-    "negado": "O paciente nega explicitamente antecedentes conhecidos nesta seção.",
-    "desconhecido": "O paciente não sabe informar sobre esta seção."
+    "negado": "Além do quadro clínico atual, você não possui antecedentes conhecidos de doenças diagnosticadas ou outros episódios clínicos.",
+    "desconhecido": "Você não sabe informar sobre antecedentes de doenças diagnosticadas ou outros episódios clínicos."
   },
-
+  "textos_estados_por_secao": {
+    "doencas": {
+      "negado": "Você nega doenças diagnosticadas ou episódios clínicos prévios conhecidos.",
+      "desconhecido": "Você não sabe informar se possui doenças diagnosticadas ou episódios clínicos prévios."
+    },
+    "cirurgias": {
+      "negado": "Você nunca passou por cirurgia, até onde sabe.",
+      "desconhecido": "Você não sabe informar se já passou por alguma cirurgia."
+    },
+    "internacoes": {
+      "negado": "Você nunca precisou de internação hospitalar, até onde sabe.",
+      "desconhecido": "Você não sabe informar se já precisou de internação hospitalar."
+    },
+    "alergias": {
+      "negado": "Você nega alergias conhecidas.",
+      "desconhecido": "Você não sabe informar se tem alguma alergia."
+    },
+    "antecedentes_familiares": {
+      "negado": "Você nega antecedentes familiares conhecidos de doenças.",
+      "desconhecido": "Você não sabe informar sobre o histórico de doenças na família."
+    }
+  },
   "antecedentes": [
     {
       "id": "hipertensao_arterial",
       "condicao": "hipertensão arterial",
       "tipo": "doenca_atual",
-      "fonte": "sbacv_dap_2024"
+      "fonte": "sbacv_dap_2024",
+      "texto": "Você tem diagnóstico de pressão alta (hipertensão arterial)."
     },
     {
       "id": "diabetes_mellitus",
       "condicao": "diabetes mellitus",
       "tipo": "doenca_atual",
-      "fonte": "sbacv_dap_2024"
+      "fonte": "sbacv_dap_2024",
+      "texto": "Você tem diagnóstico de diabetes."
     },
     {
       "id": "hipercolesterolemia",
       "condicao": "hipercolesterolemia",
       "tipo": "doenca_atual",
-      "fonte": "sbacv_dap_2024"
+      "fonte": "sbacv_dap_2024",
+      "texto": "Você tem diagnóstico de colesterol alto (hipercolesterolemia)."
     },
     {
       "id": "fibrilacao_atrial",
       "condicao": "fibrilação atrial",
       "tipo": "doenca_atual",
-      "fonte": "sbacv_carotidas_2024"
+      "fonte": "sbacv_carotidas_2024",
+      "texto": "Você tem diagnóstico de fibrilação atrial."
     },
     {
       "id": "tvp_previa",
       "condicao": "trombose venosa profunda prévia",
       "tipo": "episodio_passado",
-      "fonte": "sbacv_dvc_2023"
+      "fonte": "sbacv_dvc_2023",
+      "texto": "Você já teve um episódio de trombose venosa profunda."
     },
     {
       "id": "ait_previo",
       "condicao": "ataque isquêmico transitório prévio",
       "tipo": "episodio_passado",
-      "fonte": "sbacv_carotidas_2024"
+      "fonte": "sbacv_carotidas_2024",
+      "texto": "Você já teve um ataque isquêmico transitório (AIT)."
     },
     {
       "id": "avc_isquemico_previo",
       "condicao": "AVC isquêmico prévio",
       "tipo": "episodio_passado",
-      "fonte": "sbacv_carotidas_2024"
+      "fonte": "sbacv_carotidas_2024",
+      "texto": "Você já teve um AVC isquêmico."
     }
   ],
-
   "tempos_dos_antecedentes": {
     "doenca_atual": {
-      "anos_desde_diagnostico": [1, 3, 5, 10, null]
+      "anos_desde_diagnostico": [
+        {
+          "valor": 1,
+          "texto": "Você recebeu esse diagnóstico há cerca de um ano."
+        },
+        {
+          "valor": 3,
+          "texto": "Você recebeu esse diagnóstico há aproximadamente três anos."
+        },
+        {
+          "valor": 5,
+          "texto": "Você recebeu esse diagnóstico há cerca de cinco anos."
+        },
+        {
+          "valor": 10,
+          "texto": "Você recebeu esse diagnóstico há aproximadamente dez anos."
+        },
+        {
+          "valor": null,
+          "texto": "Você não sabe informar quando recebeu esse diagnóstico."
+        }
+      ]
     },
     "episodio_passado": {
-      "meses_desde_episodio": [6, 12, 24, 60, null]
+      "meses_desde_episodio": [
+        {
+          "valor": 6,
+          "texto": "O episódio aconteceu há cerca de seis meses."
+        },
+        {
+          "valor": 12,
+          "texto": "O episódio aconteceu há aproximadamente um ano."
+        },
+        {
+          "valor": 24,
+          "texto": "O episódio aconteceu há cerca de dois anos."
+        },
+        {
+          "valor": 60,
+          "texto": "O episódio aconteceu há aproximadamente cinco anos."
+        },
+        {
+          "valor": null,
+          "texto": "Você não sabe informar quando esse episódio ocorreu."
+        }
+      ]
     }
   },
-
   "cirurgias": [
     {
       "id": "apendicectomia",
       "procedimento": "retirada do apêndice",
-      "houve_internacao": true
+      "houve_internacao": true,
+      "texto": "Você passou por uma cirurgia para retirar o apêndice e precisou de internação nessa ocasião."
     },
     {
       "id": "cirurgia_fratura_perna",
       "procedimento": "cirurgia para tratar uma fratura na perna",
-      "houve_internacao": true
+      "houve_internacao": true,
+      "texto": "Você passou por uma cirurgia para tratar uma fratura na perna e precisou de internação nessa ocasião."
     },
     {
       "id": "cirurgia_catarata_ambulatorial",
       "procedimento": "cirurgia de catarata",
-      "houve_internacao": false
+      "houve_internacao": false,
+      "texto": "Você passou por uma cirurgia de catarata sem precisar de internação nessa ocasião."
     }
   ],
-
   "internacoes_clinicas": [
     {
       "id": "pneumonia",
-      "motivo": "tratamento de pneumonia"
+      "motivo": "tratamento de pneumonia",
+      "texto": "Você já precisou de internação hospitalar para tratar uma pneumonia."
     },
     {
       "id": "infeccao_urinaria",
-      "motivo": "tratamento de infecção urinária"
+      "motivo": "tratamento de infecção urinária",
+      "texto": "Você já precisou de internação hospitalar para tratar uma infecção urinária."
     }
   ],
-
   "tempos_de_cirurgias_e_internacoes": {
-    "semanas_desde_evento": [2, 6, 12, 52, 104, null]
+    "semanas_desde_evento": [
+      {
+        "valor": 2,
+        "texto": "Isso ocorreu há cerca de duas semanas."
+      },
+      {
+        "valor": 6,
+        "texto": "Isso ocorreu há aproximadamente um mês e meio."
+      },
+      {
+        "valor": 12,
+        "texto": "Isso ocorreu há cerca de três meses."
+      },
+      {
+        "valor": 52,
+        "texto": "Isso ocorreu há aproximadamente um ano."
+      },
+      {
+        "valor": 104,
+        "texto": "Isso ocorreu há cerca de dois anos."
+      },
+      {
+        "valor": null,
+        "texto": "Você não sabe informar quando isso ocorreu."
+      }
+    ]
   },
-
   "alergias": [
     {
       "id": "reacao_relatada_amoxicilina",
       "substancia": "amoxicilina",
-      "opcoes": {
-        "reacao_relatada": ["placas elevadas na pele com coceira", null]
+      "texto": "Você relata alergia à amoxicilina.",
+      "atributos": {
+        "reacao_relatada": [
+          {
+            "valor": "placas elevadas na pele com coceira",
+            "texto": "A reação que você relata foi o aparecimento de placas elevadas na pele com coceira."
+          },
+          {
+            "valor": null,
+            "texto": "Você não sabe informar qual foi a reação."
+          }
+        ]
       }
     },
     {
       "id": "reacao_relatada_dipirona",
       "substancia": "dipirona",
-      "opcoes": {
-        "reacao_relatada": ["inchaço nos lábios", null]
+      "texto": "Você relata alergia à dipirona.",
+      "atributos": {
+        "reacao_relatada": [
+          {
+            "valor": "inchaço nos lábios",
+            "texto": "A reação que você relata foi inchaço nos lábios."
+          },
+          {
+            "valor": null,
+            "texto": "Você não sabe informar qual foi a reação."
+          }
+        ]
       }
     }
   ],
-
+  "eventos_recentes": {
+    "viagem_prolongada_ultimas_4_semanas": [
+      {
+        "valor": true,
+        "texto": "Nas últimas quatro semanas, você fez uma viagem que durou mais de quatro horas."
+      },
+      {
+        "valor": false,
+        "texto": "Nas últimas quatro semanas, você não fez nenhuma viagem que durasse mais de quatro horas."
+      },
+      {
+        "valor": null,
+        "texto": "Você não sabe informar se fez uma viagem com mais de quatro horas de duração nas últimas quatro semanas."
+      }
+    ],
+    "permanencia_no_leito_ultimas_4_semanas": [
+      {
+        "valor": true,
+        "texto": "Nas últimas quatro semanas, você passou pelo menos três dias consecutivos no leito."
+      },
+      {
+        "valor": false,
+        "texto": "Nas últimas quatro semanas, você não passou três ou mais dias consecutivos no leito."
+      },
+      {
+        "valor": null,
+        "texto": "Você não sabe informar se passou três ou mais dias consecutivos no leito nas últimas quatro semanas."
+      }
+    ]
+  },
   "antecedentes_familiares": {
-    "parentescos": ["mãe", "pai", "irmã", "irmão"],
+    "parentescos": [
+      {
+        "valor": "mãe",
+        "texto": "Sua mãe"
+      },
+      {
+        "valor": "pai",
+        "texto": "Seu pai"
+      },
+      {
+        "valor": "irmã",
+        "texto": "Sua irmã"
+      },
+      {
+        "valor": "irmão",
+        "texto": "Seu irmão"
+      }
+    ],
     "condicoes": [
       {
         "condicao": "hipertensão arterial",
-        "tipo": "doenca"
+        "tipo": "doenca",
+        "texto": "recebeu diagnóstico de pressão alta (hipertensão arterial)"
       },
       {
         "condicao": "diabetes mellitus",
-        "tipo": "doenca"
+        "tipo": "doenca",
+        "texto": "recebeu diagnóstico de diabetes"
       },
       {
         "condicao": "infarto do miocárdio",
-        "tipo": "evento"
+        "tipo": "evento",
+        "texto": "teve um infarto"
       },
       {
         "condicao": "AVC",
-        "tipo": "evento"
+        "tipo": "evento",
+        "texto": "teve um AVC"
       },
       {
         "condicao": "trombose venosa profunda",
-        "tipo": "evento"
+        "tipo": "evento",
+        "texto": "teve um episódio de trombose venosa profunda"
       }
     ],
-    "idades_do_familiar_no_diagnostico_ou_evento": [40, 55, 70, null]
+    "idades_do_familiar_no_diagnostico_ou_evento": [
+      {
+        "valor": 40,
+        "texto": "por volta dos 40 anos"
+      },
+      {
+        "valor": 55,
+        "texto": "por volta dos 55 anos"
+      },
+      {
+        "valor": 70,
+        "texto": "por volta dos 70 anos"
+      },
+      {
+        "valor": null,
+        "texto": "em uma idade que você não sabe informar"
+      }
+    ]
   },
-
   "referencias": {
     "sbacv_dap_2024": {
       "documento": "SBACV — Diretrizes sobre doença arterial periférica (2024).pdf",
@@ -168,6 +349,17 @@
       "secao": "1.2 — Recording drug allergy status",
       "url": "https://www.nice.org.uk/guidance/cg183/chapter/1-recommendations",
       "fundamenta": "Distinguir alergia relatada, nenhuma alergia conhecida e informação indisponível. Registrar o medicamento e a reação descrita."
+    },
+    "cdc_viagens_tev": {
+      "documento": "CDC — Understanding Your Risk for Blood Clots with Travel",
+      "url": "https://www.cdc.gov/blood-clots/risk-factors/travel.html",
+      "fundamenta": "Relevância de viagens prolongadas, geralmente superiores a quatro horas, para a avaliação do risco de tromboembolismo venoso."
+    },
+    "nice_tev_ng158": {
+      "documento": "NICE — Venous thromboembolic diseases: diagnosis, management and thrombophilia testing (NG158)",
+      "url": "https://www.nice.org.uk/guidance/ng158/chapter/recommendations",
+      "secao": "1.1 — Diagnosis and initial management; DVT Wells score",
+      "fundamenta": "Investigação de permanência recente no leito por três dias ou mais e de cirurgia ou imobilização recentes na avaliação da suspeita de TVP."
     }
   }
 }

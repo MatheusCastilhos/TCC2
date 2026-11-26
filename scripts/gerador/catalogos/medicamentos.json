@@ -1,30 +1,63 @@
 {
-  "versao": 1,
-  "nota_metodologica": "Catálogo inicial de exemplos sintéticos de uso atual de medicamentos para treinamento de anamnese. As associações orientam a geração dos casos e não representam recomendações de tratamento.",
-
+  "versao": 2,
+  "nota_metodologica": "Catálogo de exemplos sintéticos de uso atual de medicamentos para treinamento de anamnese. As associações com antecedentes e os critérios de elegibilidade delimitam as combinações do piloto, não representam indicações, contraindicações ou recomendações de tratamento. O uso de medicamentos não é obrigatório na presença de uma doença. Cada atributo contém opções com valor estruturado e representação textual. O valor null representa informação desconhecida. Medicamentos não sorteados não são automaticamente negados quando o estado é relatado. As probabilidades de sorteio não representam frequências populacionais.",
   "estados_uso_atual": {
     "relatado": "O paciente relata usar pelo menos um medicamento atualmente.",
     "negado": "O paciente afirma que não usa medicamentos atualmente.",
     "desconhecido": "O paciente não consegue informar se usa medicamentos atualmente."
   },
-
+  "textos_estados": {
+    "negado": "Você não usa medicamentos atualmente.",
+    "desconhecido": "Você não sabe informar se usa medicamentos atualmente."
+  },
   "medicamentos": [
     {
       "id": "losartana",
-      "nome": "losartana",
       "finalidade_relatada": "controlar a pressão",
-      "requer_antecedente": "hipertensao_arterial"
+      "texto": "Você usa um medicamento para controlar a pressão arterial.",
+      "requer_antecedente": "hipertensao_arterial",
+      "atributos": {
+        "nome": [
+          {
+            "valor": "losartana",
+            "texto": "O nome do medicamento é losartana."
+          },
+          {
+            "valor": null,
+            "texto": "Você não sabe informar o nome do medicamento."
+          }
+        ]
+      }
     },
     {
       "id": "metformina",
-      "nome": "metformina",
       "finalidade_relatada": "controlar o diabetes",
-      "requer_antecedente": "diabetes_mellitus"
+      "texto": "Você usa um medicamento para controlar o diabetes.",
+      "requer_antecedente": "diabetes_mellitus",
+      "atributos": {
+        "nome": [
+          {
+            "valor": "metformina",
+            "texto": "O nome do medicamento é metformina."
+          },
+          {
+            "valor": null,
+            "texto": "Você não sabe informar o nome do medicamento."
+          }
+        ]
+      }
     },
     {
       "id": "anticoncepcional_oral",
       "classe_relatada": "anticoncepcional oral",
-      "finalidade_relatada": "contracepção"
+      "finalidade_relatada": "contracepção",
+      "texto": "Você usa um anticoncepcional oral para evitar uma gravidez.",
+      "elegibilidade": {
+        "sexo": "feminino",
+        "idade_minima": 18,
+        "idade_maxima": 49
+      },
+      "atributos": {}
     }
   ]
 }
