@@ -17,8 +17,15 @@ from scripts.simulador.logs import criar_logger, encerrar_logger
 
 # Ponto forte produzido pela LLM.
 class PontoForteGerado(BaseModel):
-    observacao: str
-    turno: int = Field(ge=1)
+
+    observacao: str = Field(
+        description="Conduta positiva do entrevistador."
+    )
+
+    turno_pergunta: int = Field(
+        ge=1,
+        description="Número do TURNO_PERGUNTA correspondente."
+    )
 
 
 # Ponto forte complementado pela aplicação.
@@ -65,14 +72,14 @@ class Feedback(FeedbackGerado):
 # RECUPERAÇÃO DAS EVIDÊNCIAS
 # ============================================================
 
-# Recupera as falas originais do entrevistador.
+# Recupera exclusivamente as perguntas originais do entrevistador.
 def recuperar_evidencias(
     pontos_fortes: list[PontoForteGerado],
     transcricao: list[dict],
     logger,
 ) -> list[PontoForte]:
 
-    falas_entrevistador = {
+    perguntas_entrevistador = {
         mensagem["turno"]: mensagem["fala"]
         for mensagem in transcricao
         if mensagem["participante"] == "entrevistador"
@@ -82,14 +89,16 @@ def recuperar_evidencias(
 
     for ponto in pontos_fortes:
 
-        fala_original = falas_entrevistador.get(ponto.turno)
+        pergunta_original = perguntas_entrevistador.get(
+            ponto.turno_pergunta
+        )
 
-        if not fala_original:
+        if not pergunta_original:
 
             logger.warning(
-                "Ponto forte rejeitado | turno=%s | "
-                "motivo=turno_inexistente_ou_vazio",
-                ponto.turno,
+                "Ponto forte rejeitado | turno_pergunta=%s | "
+                "motivo=pergunta_inexistente_ou_vazia",
+                ponto.turno_pergunta,
             )
 
             continue
@@ -97,8 +106,8 @@ def recuperar_evidencias(
         pontos_com_evidencia.append(
             PontoForte(
                 observacao=ponto.observacao,
-                turno=ponto.turno,
-                evidencia_da_entrevista=fala_original,
+                turno_pergunta=ponto.turno_pergunta,
+                evidencia_da_entrevista=pergunta_original,
             )
         )
 
@@ -173,7 +182,7 @@ def gerar_feedback(
             resposta_bruta
         )
 
-        # Recupera as evidências diretamente da entrevista.
+        # Recupera as perguntas diretamente da entrevista.
         pontos_fortes = recuperar_evidencias(
             pontos_fortes=feedback_gerado.pontos_fortes,
             transcricao=dados_avaliacao["transcricao"],

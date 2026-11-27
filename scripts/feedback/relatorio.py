@@ -22,7 +22,7 @@ def _texto(conteudo: str) -> str:
 # GERAÇÃO DO RELATÓRIO
 # ============================================================
 
-# Função para gerar o relatório em PDF com base no feedback do tutor e salvar na pasta da sessão.
+# Gera o relatório em PDF e salva na pasta da sessão.
 def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
 
     caminho_pdf = pasta_sessao / "relatorio.pdf"
@@ -93,9 +93,11 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
     )
 
     if not feedback.pontos_fortes:
+
         elementos.append(
             Paragraph(
-                "Nenhum ponto forte com evidência textual verificável.",
+                "Nenhum ponto forte registrado "
+                "com referência a uma pergunta válida.",
                 corpo,
             )
         )
@@ -111,7 +113,8 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
 
         elementos.append(
             Paragraph(
-                f"<b>Evidência da entrevista (turno {ponto.turno}):</b> "
+                f"<b>Pergunta {ponto.turno_pergunta} "
+                f"do entrevistador:</b> "
                 + _texto(ponto.evidencia_da_entrevista),
                 corpo,
             )
@@ -131,6 +134,7 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
     )
 
     if not feedback.oportunidades_de_melhoria:
+
         elementos.append(
             Paragraph(
                 "Nenhuma oportunidade de melhoria "
