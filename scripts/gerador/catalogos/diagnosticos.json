@@ -638,11 +638,11 @@
             "extensao_da_perda_visual": [
               {
                 "valor": "perda parcial da visão do olho afetado",
-                "texto": "Você perdeu parcialmente a visão do olho afetado."
+                "texto": "Durante o episódio, você perdeu parcialmente a visão do olho afetado."
               },
               {
                 "valor": "perda completa da visão do olho afetado",
-                "texto": "Você perdeu completamente a visão do olho afetado."
+                "texto": "Durante o episódio, você perdeu completamente a visão do olho afetado."
               }
             ],
             "episodios_anteriores_semelhantes": [
