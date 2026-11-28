@@ -26,7 +26,7 @@ CAMINHO_PROMPT_TUTOR = (
     PASTA_PROJETO / "prompts" / "feedback_tutor.txt"
 )
 
-MODELO = "medgemma1.5:4b-it-q4_K_M"
+MODELO = "qwen3:4b-instruct-2507-q4_K_M"
 
 
 # ============================================================
@@ -160,8 +160,8 @@ def executar_sessao() -> None:
     )
 
     caminho_relatorio = gerar_feedback_sessao(
-        pasta_sessao=pasta_sessao,
-        modelo=dados_sessao["modelo"],
+    pasta_sessao=pasta_sessao,
+    modelo="medgemma1.5:4b-it-q4_K_M",
     )
 
     print(
