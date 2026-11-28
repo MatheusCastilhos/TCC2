@@ -292,13 +292,18 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             "concurrency_limit": 1,
         }
 
-
         # Iniciar anamnese.
         botao_comecar.click(
             fn=controle.comecar_anamnese,
             show_progress="hidden",
             trigger_mode="once",
             **opcoes_evento,
+        ).then(
+            fn=None,
+            inputs=texto_final,
+            outputs=None,
+            js=fechar_aba,
+            queue=False,
         )
 
 
@@ -313,6 +318,12 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             show_progress="hidden",
             trigger_mode="once",
             **opcoes_evento,
+        ).then(
+            fn=None,
+            inputs=texto_final,
+            outputs=None,
+            js=fechar_aba,
+            queue=False,
         )
 
 
@@ -331,12 +342,16 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             **opcoes_evento,
         )
 
-
-        # Fecha a aba após a abertura do relatório.
+        # Fecha a aba quando o simulador solicita encerramento.
         fechar_aba = """
         (mensagem) => {
-            if (mensagem && mensagem.includes("Relatório aberto")) {
-                window.close();
+            if (
+                mensagem &&
+                mensagem.includes("Encerrando o simulador...")
+            ) {
+                setTimeout(() => {
+                    window.close();
+                }, 2000);
             }
         }
         """
@@ -368,7 +383,6 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             queue=False,
         )
 
-
         # Registrar quebra de personagem.
         botao_fuga.click(
             fn=controle.registrar_fuga,
@@ -378,18 +392,7 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             fn=None,
             inputs=texto_final,
             outputs=None,
-            js="""
-            (mensagem) => {
-                if (
-                    mensagem &&
-                    mensagem.includes("Entrevista interrompida")
-                ) {
-                    setTimeout(() => {
-                        window.close();
-                    }, 2000);
-                }
-            }
-            """,
+            js=fechar_aba,
             queue=False,
         )
 

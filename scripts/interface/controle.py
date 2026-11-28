@@ -142,14 +142,16 @@ class ControleInterface:
 
                 self.sessao = None
 
-            self.fase = "inicio"
+            self.fase = "final"
 
-            yield self.atualizar_interface()
-
-            raise gr.Error(
+            self.mensagem_final = (
+                "## Erro na inicialização\n\n"
                 "Não foi possível iniciar a anamnese. "
-                "Verifique o Ollama e os registros de execução."
+                "Verifique o Ollama e os registros de execução.\n\n"
+                "Encerrando o simulador..."
             )
+
+            self.evento_encerramento.set()
 
         yield self.atualizar_interface()
 
@@ -194,10 +196,13 @@ class ControleInterface:
             self.fase = "final"
 
             self.mensagem_final = (
-                "## Erro durante a entrevista\n"
+                "## Erro durante a entrevista\n\n"
                 "A sessão foi encerrada e os registros "
-                "foram preservados."
+                "foram preservados.\n\n"
+                "Encerrando o simulador..."
             )
+
+            self.evento_encerramento.set()
 
         # Substitui o indicador pela resposta definitiva.
         yield self.atualizar_interface()
@@ -274,9 +279,12 @@ class ControleInterface:
             if self.caminho_relatorio is None:
 
                 self.mensagem_final = (
-                    "## Feedback indisponível\n"
-                    "Não foi possível gerar o relatório."
+                    "## Feedback indisponível\n\n"
+                    "Não foi possível gerar o relatório.\n\n"
+                    "Encerrando o simulador..."
                 )
+
+                self.evento_encerramento.set()
 
             else:
 

@@ -1,5 +1,5 @@
 # Script para chamar o modelo Ollama e registrar as métricas de cada chamada.
-
+import json
 import ollama
 from pathlib import Path
 from logging import Logger
@@ -132,4 +132,68 @@ def chamar_modelo(modelo: str, mensagens: list[dict], caminho_metricas: Path, lo
         raise interrupcao_coleta
 
     assert resposta is not None
+
+    # Tratamento específico do thinking do MedGemma 1.5 4B.
+    if (
+        modelo == "medgemma1.5:4b-it-q4_K_M"
+        and etapa in ("resposta_modelo", "feedback_tutor")
+    ):
+
+        texto_bruto = resposta.message.content or ""
+
+        thinking = None
+        texto_final = texto_bruto.strip()
+
+        if "<unused95>" in texto_bruto:
+
+            thinking, texto_final = texto_bruto.split(
+                "<unused95>", 1
+            )
+
+            thinking = (
+                thinking.strip()
+                .removeprefix("<unused94>")
+                .lstrip()
+                .removeprefix("thought")
+                .strip()
+            )
+
+            texto_final = texto_final.strip()
+
+        elif "<unused94>" in texto_bruto:
+
+            thinking = texto_bruto
+            texto_final = ""
+
+        # Preserva a saída original para análise experimental.
+        registro = {
+            "etapa": etapa,
+            "turno": turno,
+            "resposta_bruta": texto_bruto,
+            "thinking": thinking,
+            "resposta_final": texto_final,
+        }
+
+        caminho = (
+            caminho_metricas.parent / "respostas_medgemma.jsonl"
+        )
+
+        with caminho.open("a", encoding="utf-8") as arquivo:
+
+            arquivo.write(
+                json.dumps(registro, ensure_ascii=False) + "\n"
+            )
+
+        if (
+            not texto_final
+            or "<unused94>" in texto_final
+            or "<unused95>" in texto_final
+        ):
+            raise ValueError(
+                "MedGemma não produziu uma resposta final válida."
+            )
+
+        resposta.message.content = texto_final
+
+    return resposta
     return resposta
