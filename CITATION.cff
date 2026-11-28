@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Caso utilize este software em seu trabalho, cite-o conforme a referência disponibilizada neste arquivo."
+
+title: "Arquitetura de IA Local para Simulação de Casos Clínicos Baseados em Protocolos por Geração Combinatória"
+
+type: software
+
+authors:
+  - given-names: Matheus
+    family-names: Castilhos
+    affiliation: "Universidade Federal de Ciências da Saúde de Porto Alegre (UFCSPA)"
+
+repository-code: "https://github.com/MatheusCastilhos/TCC2"
+
+license: MIT
+
+abstract: "Arquitetura baseada em modelos de linguagem executados localmente para simulação de anamneses com pacientes sintéticos, gerados por combinação de parâmetros clínicos e não clínicos, e produção de devolutivas educacionais fundamentadas no método socrático."
+
+keywords:
+  - Informática Biomédica
+  - Inteligência Artificial
+  - Large Language Models
+  - Pacientes Sintéticos
+  - Simulação Clínica
+  - Geração Combinatória
+  - Método Socrático
+  - Educação Médica
+  - Ollama

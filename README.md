@@ -1,226 +1,442 @@
-# TCC2 — Simulador de Anamnese Clínica de Casos Vasculares
+# Arquitetura de IA Local para Simulação de Casos Clínicos Baseados em Protocolos por Geração Combinatória
 
-Protótipo educacional desenvolvido em Python para a simulação de anamneses clínicas com pacientes sintéticos e a geração de devolutivas educacionais fundamentadas no método socrático.
+Projeto desenvolvido no âmbito do Trabalho de Conclusão de Curso II (TCC II) do curso de Informática Biomédica da Universidade Federal de Ciências da Saúde de Porto Alegre (UFCSPA).
 
-O sistema utiliza modelos de linguagem de grande escala (LLMs) executados localmente por meio do Ollama, atribuindo ao modelo dois papéis distintos: paciente simulado e tutor de raciocínio clínico.
+O trabalho investiga a viabilidade técnica de uma arquitetura baseada em modelos de linguagem de grande escala (LLMs), executados localmente, para a simulação de anamneses clínicas com pacientes sintéticos e a geração de devolutivas educacionais fundamentadas nos princípios do método socrático.
 
-O projeto integra a geração combinatória de casos clínicos, a simulação de entrevistas, a avaliação estruturada da condução da anamnese e a coleta de métricas computacionais para análise experimental.
+A arquitetura integra a geração combinatória de casos clínicos, a representação de pacientes por meio de LLMs, a avaliação da condução da entrevista e o monitoramento de desempenho computacional.
 
 A aplicação pode ser utilizada pelo terminal ou por uma interface web local desenvolvida com Gradio.
 
+> **Aviso:** este projeto constitui uma prova de conceito de finalidade acadêmica e educacional. Os casos clínicos são sintéticos, e as respostas produzidas pelos modelos podem apresentar inconsistências. A aplicação não deve ser utilizada para diagnóstico, tratamento ou tomada de decisões assistenciais reais.
+
+## Sumário
+
+- [Funcionalidades](#funcionalidades)
+- [Geração dos casos clínicos](#geração-dos-casos-clínicos)
+- [Arquitetura](#arquitetura)
+- [Fluxo de execução](#fluxo-de-execução)
+- [Tecnologias utilizadas](#tecnologias-utilizadas)
+- [Ambiente experimental](#ambiente-experimental)
+- [Instalação e execução](#instalação-e-execução)
+- [Organização do projeto](#organização-do-projeto)
+- [Registros das sessões](#registros-das-sessões)
+- [Exportação dos registros](#exportação-dos-registros)
+- [Métricas computacionais](#métricas-computacionais)
+- [Configuração e personalização](#configuração-e-personalização)
+- [Reprodutibilidade](#reprodutibilidade)
+- [Avaliação experimental](#avaliação-experimental)
+- [Privacidade e armazenamento](#privacidade-e-armazenamento)
+- [Limitações](#limitações)
+- [Contexto acadêmico](#contexto-acadêmico)
+- [Como citar](#como-citar)
+- [Licença](#licença)
+
 ## Funcionalidades
 
-- Geração combinatória de prontuários sintéticos.
-- Simulação de pacientes com diferentes características clínicas, demográficas e psicossociais.
+- Geração combinatória de prontuários clínicos sintéticos.
+- Seleção aleatória de condições clínicas de referência.
+- Geração de características clínicas, demográficas, comportamentais e psicossociais.
+- Simulação de pacientes com diferentes perfis comunicativos.
 - Entrevista clínica em linguagem natural.
 - Registro da hipótese diagnóstica do entrevistador.
 - Possibilidade de concluir a entrevista sem formular uma hipótese diagnóstica.
-- Interrupção da simulação em caso de quebra de personagem.
-- Devolutiva educacional fundamentada no método socrático.
-- Validação textual das evidências citadas pelo tutor.
+- Interrupção manual da simulação em caso de quebra de personagem.
+- Avaliação da condução da anamnese.
+- Comparação da hipótese diagnóstica com o diagnóstico de referência.
+- Geração de questionamentos reflexivos fundamentados no método socrático.
 - Geração automática de relatórios em PDF.
 - Interface web local e interface pelo terminal.
-- Registro dos prompts, prontuários, conversas e respostas do modelo.
+- Registro de conversas, prontuários, prompts e devolutivas.
 - Monitoramento de desempenho e utilização de hardware.
-- Execução local dos modelos de linguagem.
+- Exportação consolidada dos registros experimentais.
+- Execução local dos modelos de linguagem por meio do Ollama.
 
-## Geração de casos clínicos
+## Geração dos casos clínicos
 
 Os pacientes simulados são gerados a partir de catálogos estruturados em JSON, contendo parâmetros clínicos e não clínicos previamente definidos.
 
 A geração utiliza combinações aleatórias sujeitas a regras de elegibilidade, obrigatoriedade e dependência entre parâmetros, buscando preservar a coerência interna dos prontuários.
 
-Atualmente, o sistema contempla cinco condições vasculares de referência:
+O sistema contempla cinco condições clínicas de referência relacionadas à cirurgia vascular:
 
-1. Varizes sintomáticas dos membros inferiores.
-2. Doença arterial obstrutiva periférica com claudicação intermitente.
-3. Trombose venosa profunda aguda sintomática de membro inferior.
-4. Úlcera do pé associada ao diabetes mellitus e à doença arterial obstrutiva periférica.
-5. Estenose carotídea sintomática associada à amaurose fugaz.
+| Condição clínica | Caracterização |
+| --- | --- |
+| Varizes sintomáticas dos membros inferiores | Manifestações relacionadas à doença venosa dos membros inferiores. |
+| Doença arterial obstrutiva periférica (DAOP) | Apresentação clínica caracterizada por claudicação intermitente. |
+| Trombose venosa profunda (TVP) | Apresentação aguda sintomática de membro inferior. |
+| Úlcera do pé associada ao diabetes mellitus e à DAOP | Ulceração do pé em paciente com diabetes mellitus e doença arterial obstrutiva periférica. |
+| Estenose carotídea sintomática | Apresentação caracterizada por amaurose fugaz. |
 
-Além das características relacionadas à condição clínica principal, os prontuários podem contemplar:
+A condição clínica de referência é selecionada aleatoriamente a cada nova sessão. As demais características do paciente são sorteadas conforme as regras associadas à condição selecionada e aos demais parâmetros do prontuário.
 
-- Identificação, idade e sexo.
-- Características dos sintomas.
-- Antecedentes pessoais e familiares.
-- Cirurgias e internações anteriores.
-- Alergias.
-- Medicamentos de uso contínuo.
-- Hábitos de vida.
-- Características socioeconômicas e psicossociais.
-- Características comportamentais durante a entrevista.
+### Catálogos
+
+Os catálogos estão localizados em `scripts/gerador/catalogos/`.
+
+| Catálogo | Conteúdo |
+| --- | --- |
+| `diagnosticos.json` | Condições clínicas de referência, manifestações, características dos sintomas e restrições associadas. |
+| `antecedentes.json` | Doenças preexistentes, cirurgias, internações, alergias, eventos recentes e antecedentes familiares. |
+| `medicamentos.json` | Medicamentos e regras de associação com antecedentes clínicos. |
+| `habitos.json` | Tabagismo, consumo de álcool, atividade física, alimentação e sono. |
+| `nomes.json` | Prenomes e sobrenomes utilizados na composição das identidades sintéticas. |
+| `psicossocial.json` | Características socioeconômicas, ocupacionais, psicossociais e comportamentais. |
+
+Os catálogos clínicos incluem referências a diretrizes, protocolos e publicações científicas utilizados na definição dos parâmetros. Quando disponíveis, são registrados identificadores DOI, endereços eletrônicos, páginas consultadas e descrições dos aspectos fundamentados pelas respectivas fontes.
+
+O catálogo de nomes utiliza como referência os rankings nacionais disponibilizados pelo IBGE a partir do Censo Demográfico de 2022.
+
+Os parâmetros e suas possibilidades de combinação foram definidos pelo pesquisador para os fins da simulação. As distribuições utilizadas nos sorteios não representam necessariamente a prevalência das doenças ou das características clínicas na população.
+
+### Geração combinatória e modelos de linguagem
 
 A geração dos prontuários é realizada por um algoritmo em Python, sem utilizar uma LLM para criar os dados clínicos.
 
-A LLM é responsável por interpretar o prontuário gerado e representar o paciente durante a interação com o entrevistador.
+Essa separação permite estabelecer previamente as informações que constituem cada caso e utilizá-las como referência para a análise das respostas produzidas durante a entrevista.
 
-## Como funciona uma sessão
+A LLM é responsável por interpretar o prontuário gerado e representar o paciente durante a interação com o entrevistador, não por definir o diagnóstico ou criar livremente sua história clínica.
+
+### Informações desconhecidas
+
+Os prontuários distinguem, quando aplicável, informações relatadas, negadas e desconhecidas.
+
+Essa distinção é preservada na construção do contexto encaminhado ao modelo, permitindo representar situações em que o paciente desconhece determinados aspectos de sua história clínica.
+
+A fidelidade da representação desses estados depende da capacidade do modelo de seguir as instruções recebidas.
+
+### Perfil comunicativo
+
+Cada paciente recebe um perfil comunicativo sorteado em uma escala de cinco níveis:
+
+| Nível | Perfil |
+| --- | --- |
+| 1 | Muito reservado |
+| 2 | Reservado |
+| 3 | Intermediário |
+| 4 | Comunicativo |
+| 5 | Muito comunicativo |
+
+O perfil orienta a extensão das respostas e a quantidade de informações fornecidas espontaneamente durante a entrevista.
+
+Essa característica não modifica os fatos presentes no prontuário. Informações conhecidas pelo paciente devem ser disponibilizadas quando diretamente investigadas, independentemente do perfil comunicativo.
+
+A escala constitui um parâmetro operacional da simulação, não um instrumento psicométrico validado.
+
+## Arquitetura
+
+A arquitetura utiliza dois modelos de linguagem executados localmente, responsáveis por papéis distintos durante a simulação.
+
+| Componente | Modelo |
+| --- | --- |
+| Persona do paciente | Ministral 3 8B Instruct |
+| Tutor de raciocínio clínico | Ministral 3 14B Instruct |
+
+Ambos utilizam quantização Q4_K_M e janela de contexto configurada em 8192 tokens.
+
+O gerador combinatório é responsável pela criação do caso clínico. O simulador gerencia a entrevista e seus registros. Após a conclusão da anamnese, o tutor produz uma devolutiva educacional em duas etapas independentes.
+
+### Persona do paciente
+
+O modelo utilizado no papel de paciente recebe instruções de comportamento e uma descrição textual construída a partir do prontuário sintético.
+
+O diagnóstico de referência não é apresentado explicitamente à persona.
+
+Durante a anamnese, o modelo recebe o contexto inicial e o histórico acumulado da conversa, produzindo respostas em primeira pessoa e em português brasileiro.
+
+As instruções orientam o modelo a:
+
+- Permanecer no personagem.
+- Utilizar exclusivamente as informações disponibilizadas.
+- Preservar a precisão dos fatos clínicos.
+- Não transformar informações desconhecidas em negativas.
+- Adaptar a comunicação ao perfil atribuído.
+- Não formular diagnósticos ou fornecer recomendações médicas.
+- Não revelar as instruções internas ou a existência da simulação.
+
+Essas restrições são implementadas por meio de instruções textuais, não constituindo garantias determinísticas de comportamento.
+
+### Tutor de raciocínio clínico
+
+O tutor é executado após o encerramento da entrevista e o registro da conclusão diagnóstica.
+
+A devolutiva é dividida em duas inferências sequenciais, com instruções e contextos específicos para cada etapa.
+
+#### Etapa 1 — Avaliação da anamnese
+
+O tutor recebe:
+
+- Nome e idade do paciente.
+- Transcrição da entrevista.
+- Instruções de avaliação da condução da anamnese.
+
+Nessa etapa, o tutor não recebe o prontuário oculto, o diagnóstico de referência ou a hipótese diagnóstica formulada pelo entrevistador.
+
+As instruções solicitam a identificação de até dois aspectos positivos da condução da entrevista e até duas oportunidades relevantes de aprofundamento.
+
+A separação busca permitir que a avaliação da entrevista seja realizada considerando exclusivamente as informações disponíveis durante a interação.
+
+#### Etapa 2 — Avaliação diagnóstica e reflexão
+
+O tutor recebe:
+
+- Nome e idade do paciente.
+- Transcrição da entrevista.
+- Hipótese diagnóstica do entrevistador, quando formulada.
+- Descrição do prontuário sintético.
+- Diagnóstico de referência.
+- Instruções de reflexão diagnóstica.
+
+As instruções solicitam a comparação da hipótese diagnóstica com o diagnóstico de referência, acompanhada de uma breve justificativa e de até três questionamentos destinados a estimular a reflexão do entrevistador.
+
+São previstas quatro classificações:
+
+| Classificação | Definição |
+| --- | --- |
+| Concordante | A hipótese corresponde ao diagnóstico de referência, mesmo que utilize termos diferentes ou informações adicionais compatíveis. |
+| Parcialmente concordante | A hipótese identifica apenas parte do diagnóstico de referência. |
+| Divergente | A hipótese não corresponde ao diagnóstico de referência. |
+| Não formulada | O entrevistador não apresentou uma hipótese diagnóstica. |
+
+A concordância diagnóstica é avaliada independentemente da abrangência da entrevista ou da investigação de diagnósticos diferenciais.
+
+Os questionamentos devem ser dirigidos ao entrevistador, estimulando a reflexão sobre seu raciocínio e as limitações da investigação, sem apresentar diretamente as respostas.
+
+#### Independência das etapas
+
+As duas inferências são executadas utilizando o mesmo modelo de linguagem, mas com conjuntos independentes de mensagens.
+
+A resposta produzida na primeira etapa não é encaminhada à segunda.
+
+O modelo é mantido carregado entre as etapas, evitando a necessidade de um novo carregamento completo dos pesos a cada inferência, e seu descarregamento é solicitado ao final da segunda etapa.
+
+### Consolidação da devolutiva
+
+As respostas do tutor são produzidas em Markdown e consolidadas em um relatório PDF.
+
+A aplicação verifica a presença de conteúdo nas respostas e identifica encerramentos por limite de geração nas etapas do tutor.
+
+Não é realizada validação semântica automatizada das observações, da classificação diagnóstica ou dos questionamentos produzidos.
+
+O diagnóstico de referência apresentado em uma seção própria do relatório é recuperado diretamente do prontuário sintético, independentemente da resposta gerada pelo modelo.
+
+## Fluxo de execução
 
 ### 1. Preparação do caso
 
 A aplicação gera um prontuário sintético a partir dos catálogos disponíveis.
 
-Uma pasta numerada é criada em `registros/`, contendo o prontuário completo e os registros associados à sessão.
+Uma pasta numerada é criada em `registros/`, contendo o prontuário e os demais arquivos associados à sessão.
 
-O prompt do paciente é construído a partir das instruções de comportamento e das informações do prontuário, sem apresentar explicitamente o diagnóstico de referência à persona.
+O contexto inicial da persona é construído e registrado para auditoria.
 
 ### 2. Anamnese
 
-O modelo é carregado antes da primeira pergunta.
+O modelo utilizado no papel de paciente é carregado antes do início da entrevista.
 
-Durante a entrevista, recebe as instruções da persona e o histórico da conversa, produzindo respostas em linguagem natural.
+Inicialmente, o entrevistador tem acesso apenas ao nome e à idade do paciente. As demais informações devem ser obtidas durante a anamnese.
 
-O entrevistador tem acesso inicialmente ao nome e à idade do paciente. As demais informações devem ser obtidas durante a anamnese.
-
-Todas as perguntas e respostas são registradas em `conversa.txt`.
+As perguntas e respostas são registradas juntamente com suas respectivas marcações temporais.
 
 ### 3. Conclusão diagnóstica
 
-Ao encerrar a entrevista, o entrevistador informa sua hipótese diagnóstica.
+Ao finalizar a entrevista, o entrevistador informa sua hipótese diagnóstica.
 
-Caso não consiga formular uma hipótese, pode selecionar a opção "Não sei" na interface web ou utilizar o comando `/naosei` na interface pelo terminal.
-
-A conclusão diagnóstica é registrada separadamente das falas da entrevista.
-
-Se o paciente simulado apresentar uma quebra de personagem, o entrevistador pode interromper a sessão. Nesse caso, os registros são preservados e o feedback do tutor não é gerado.
+Caso não consiga formular uma hipótese, pode utilizar a opção correspondente, sem impedir a geração da devolutiva educacional.
 
 ### 4. Avaliação pelo tutor
 
-Após a conclusão da entrevista, o modelo utilizado para representar o paciente é descarregado.
+Após o registro da conclusão, a aplicação solicita o descarregamento do modelo utilizado como paciente.
 
-O tutor recebe:
+O tutor é então executado nas etapas de avaliação da anamnese e reflexão diagnóstica.
 
-- Instruções pedagógicas próprias.
-- Informações do prontuário oculto.
-- Diagnóstico de referência.
-- Transcrição da entrevista com os turnos identificados.
-- Conclusão diagnóstica do entrevistador.
+### 5. Geração do relatório
 
-A devolutiva é produzida em uma única chamada ao modelo, utilizando uma estrutura de saída definida com Pydantic.
+As respostas do tutor são consolidadas em um relatório PDF, contendo:
 
-O tutor não estabelece uma nova conversa com o estudante, não atribui notas e não fornece recomendações terapêuticas.
+- Identificação da sessão.
+- Avaliação da anamnese.
+- Diagnóstico de referência do caso sintético.
+- Avaliação da hipótese diagnóstica.
+- Questionamentos reflexivos.
+- Avisos sobre a natureza educacional e as limitações da devolutiva.
 
-### 5. Validação do feedback
+Na interface web, a aplicação tenta abrir automaticamente o relatório no navegador padrão. Caso não consiga, disponibiliza o arquivo para acesso manual.
 
-A aplicação valida a estrutura da resposta gerada pelo tutor.
+### Interrupção da entrevista
 
-As evidências textuais apresentadas nos pontos fortes são verificadas automaticamente, considerando:
+Caso seja identificada uma quebra de personagem, o entrevistador pode interromper a sessão por meio da opção correspondente.
 
-- A existência do turno indicado.
-- A correspondência com uma fala do entrevistador.
-- A presença literal do trecho citado na entrevista.
+Nessa situação, os registros produzidos até o momento da interrupção são preservados, mas a devolutiva educacional não é gerada.
 
-Pontos fortes cujas evidências não atendam a esses critérios são removidos do feedback final.
-
-O diagnóstico de referência apresentado no relatório é preservado a partir do prontuário original.
-
-A validação estrutural e textual não substitui a avaliação clínica e pedagógica do conteúdo produzido.
-
-### 6. Relatório
-
-O feedback validado é convertido em um relatório PDF utilizando ReportLab.
-
-O documento apresenta quatro seções:
-
-1. **Pontos fortes:** até dois aspectos pertinentes da condução da entrevista, acompanhados de evidências textuais verificáveis.
-2. **Oportunidades de melhoria:** até duas possibilidades de aprofundamento da investigação, acompanhadas de questionamentos reflexivos.
-3. **Reflexão diagnóstica:** perguntas que estimulam o estudante a refletir sobre os achados e a construção de hipóteses.
-4. **Diagnóstico de referência:** apresentação do diagnóstico esperado e de sua fundamentação clínica.
-
-O diagnóstico de referência é apresentado somente na última seção do relatório.
-
-Na interface web, a aplicação solicita a abertura automática do PDF no navegador padrão e disponibiliza o arquivo para acesso manual.
-
-## Ambiente utilizado no desenvolvimento
-
-| Componente | Configuração |
-| --- | --- |
-| Sistema operacional | Windows 11 Pro |
-| Terminal | PowerShell |
-| Python | 3.12.10 |
-| Ollama | 0.40.14 nos testes iniciais |
-| Modelo atualmente configurado | `qwen3:4b-instruct-2507-q8_0` |
-| Parâmetros do modelo | 4 bilhões |
-| Quantização | Q8_0 |
-| Janela de contexto | 8192 tokens |
-| Processador | AMD Ryzen 5 3600, 12 CPUs lógicas |
-| Memória RAM | 32 GB DDR4 |
-| GPU | NVIDIA GeForce GTX 1660 SUPER, 6 GB de VRAM |
-| Interface web | Gradio 6.32.0 |
-
-As configurações apresentadas correspondem ao ambiente utilizado no desenvolvimento e não constituem requisitos mínimos de hardware.
-
-O mesmo modelo é utilizado nos papéis de paciente e tutor, com instruções e contextos distintos.
-
-Outros modelos disponibilizados pelo Ollama podem ser selecionados em `scripts/pipeline.py`.
+A identificação da quebra de personagem é realizada pelo entrevistador, não por um mecanismo automatizado de validação.
 
 ## Tecnologias utilizadas
 
 | Tecnologia | Finalidade |
 | --- | --- |
-| Python | Desenvolvimento e integração dos componentes |
-| Ollama | Execução local dos modelos de linguagem |
-| Qwen3 | Modelo de linguagem utilizado na simulação |
-| Gradio | Interface web local |
-| Pydantic | Estruturação e validação do feedback |
-| ReportLab | Geração dos relatórios PDF |
-| psutil | Monitoramento de CPU e RAM |
-| NVIDIA Management Library (NVML) | Monitoramento de GPU e VRAM |
-| JSON | Catálogos, prontuários e feedback estruturado |
-| CSV | Armazenamento das métricas computacionais |
-| CSS | Personalização visual da interface web |
-| JavaScript | Controle do tema visual da interface |
+| Python | Desenvolvimento e integração dos componentes. |
+| Ollama | Execução local dos modelos de linguagem. |
+| Ministral 3 | Modelos de linguagem utilizados na configuração atual. |
+| Gradio | Interface web local. |
+| ReportLab | Geração dos relatórios PDF. |
+| Mistune | Interpretação do Markdown produzido pelo tutor. |
+| psutil | Monitoramento dos processos e recursos computacionais. |
+| NVIDIA Management Library (NVML) | Monitoramento de GPU e VRAM. |
+| JSON | Catálogos de parâmetros e prontuários sintéticos. |
+| JSONL | Registros de auditoria dos modelos de linguagem. |
+| CSV | Armazenamento das métricas computacionais. |
+| CSS | Personalização visual da interface web. |
+| JavaScript | Controle do tema visual da interface. |
+
+## Ambiente experimental
+
+A aplicação foi desenvolvida e experimentada no seguinte ambiente:
+
+### Hardware
+
+| Componente | Configuração |
+| --- | --- |
+| Processador | AMD Ryzen 5 3600 |
+| CPUs lógicas | 12 |
+| Memória RAM | 32 GB DDR4 |
+| GPU | NVIDIA GeForce GTX 1660 SUPER |
+| Memória da GPU | 6 GB de VRAM |
+
+### Software
+
+| Componente | Versão |
+| --- | --- |
+| Sistema operacional | Windows 11 Pro |
+| Terminal | PowerShell |
+| Python | 3.12.10 |
+| Ollama | 0.40.14 |
+| Biblioteca Python do Ollama | 0.6.3 |
+| Gradio | 6.32.0 |
+| psutil | 7.2.2 |
+| nvidia-ml-py | 13.615.71 |
+| ReportLab | 5.1.0 |
+| Mistune | 3.2.1 |
+
+### Modelos de linguagem
+
+| Parâmetro | Persona | Tutor |
+| --- | --- | --- |
+| Modelo | Ministral 3 8B Instruct | Ministral 3 14B Instruct |
+| Quantização | Q4_K_M | Q4_K_M |
+| Contexto | 8192 tokens | 8192 tokens |
+| Identificador local | `1922accd5827` | `4760c35aeb9d` |
+| Tamanho em disco | 6,0 GB | 9,1 GB |
+
+Identificadores utilizados no Ollama:
+
+```text
+ministral-3:8b-instruct-2512-q4_K_M
+ministral-3:14b-instruct-2512-q4_K_M
+```
+
+Os tamanhos e identificadores correspondem aos modelos disponíveis no ambiente experimental.
+
+As configurações de hardware apresentadas não constituem requisitos mínimos formalmente estabelecidos. O desempenho pode variar conforme o equipamento, os modelos, os drivers e as configurações do ambiente.
 
 ## Instalação e execução
 
-Os comandos abaixo partem da raiz do repositório e consideram um ambiente Windows com PowerShell.
+As instruções a seguir consideram um ambiente Windows com PowerShell, correspondente ao ambiente utilizado no desenvolvimento.
 
-O Python e o Ollama devem estar previamente instalados, com seus respectivos comandos disponíveis no PATH.
+### Pré-requisitos
 
-### 1. Preparar o ambiente Python
+- Git.
+- Python 3.12.
+- Ollama.
+- Espaço disponível em disco para instalação das dependências e dos modelos.
+- GPU NVIDIA e drivers compatíveis com NVML para reprodução integral do monitoramento de hardware.
 
-Na primeira configuração, crie o ambiente virtual e instale as dependências:
+O Python e o Ollama devem estar disponíveis no PATH do sistema.
+
+A execução em outros sistemas operacionais e configurações de hardware não foi formalmente avaliada.
+
+### 1. Clonar o repositório
+
+```powershell
+git clone https://github.com/MatheusCastilhos/TCC2.git
+cd TCC2
+```
+
+Os comandos das etapas seguintes devem ser executados na raiz do projeto.
+
+### 2. Preparar o ambiente Python
+
+Crie e ative um ambiente virtual:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+Instale as dependências:
+
+```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 2. Iniciar o servidor Ollama
+Para reproduzir as versões das dependências diretas e transitivas presentes no ambiente experimental, utilize alternativamente:
 
-No primeiro terminal, configure a pasta de armazenamento dos modelos e inicie o servidor:
+```powershell
+python -m pip install -r requirements-lock.txt
+```
+
+O arquivo `requirements-lock.txt` foi obtido a partir das dependências instaladas no ambiente utilizado no desenvolvimento.
+
+Verifique a consistência das dependências:
+
+```powershell
+python -m pip check
+```
+
+### 3. Iniciar o servidor Ollama
+
+Em um terminal separado, configure a pasta de armazenamento dos modelos:
 
 ```powershell
 $env:OLLAMA_MODELS = Join-Path -Path (Get-Location).Path -ChildPath "models"
+```
+
+Inicie o servidor:
+
+```powershell
 ollama serve
 ```
 
 Mantenha esse terminal aberto durante a execução do simulador.
 
-A variável de ambiente vale para o servidor iniciado nesse terminal. Repita a configuração sempre que iniciar o servidor manualmente em outro terminal.
+A variável `OLLAMA_MODELS` é aplicada ao servidor iniciado nesse terminal. Caso o aplicativo Ollama já esteja em execução na bandeja do Windows e utilizando a porta 11434, encerre essa instância antes de iniciar o servidor manualmente.
 
-Se o aplicativo Ollama da bandeja do Windows já estiver utilizando a porta `11434`, encerre essa instância antes de iniciar o servidor manualmente.
+### 4. Baixar os modelos
 
-### 3. Baixar o modelo
-
-No segundo terminal, baixe o modelo atualmente configurado:
+Em outro terminal, com o servidor Ollama em execução:
 
 ```powershell
-ollama pull qwen3:4b-instruct-2507-q8_0
+ollama pull ministral-3:8b-instruct-2512-q4_K_M
+ollama pull ministral-3:14b-instruct-2512-q4_K_M
 ```
 
-Esse procedimento é necessário apenas quando o modelo ainda não estiver disponível localmente.
+Verifique os modelos disponíveis:
 
-### 4. Ativar o ambiente virtual
+```powershell
+ollama list
+```
+
+Essa etapa é necessária apenas quando os modelos ainda não estão disponíveis no ambiente local.
+
+Os pesos dos modelos não são distribuídos neste repositório.
+
+### 5. Executar a aplicação
+
+Ative o ambiente virtual, caso ainda não esteja ativo:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
-
-### 5. Executar a aplicação
-
-O simulador disponibiliza duas modalidades de execução.
 
 #### Interface web
 
@@ -228,33 +444,9 @@ O simulador disponibiliza duas modalidades de execução.
 python main_web.py
 ```
 
-A aplicação inicia um servidor Gradio local e solicita a abertura da interface no navegador padrão.
+A aplicação é executada localmente e tenta abrir automaticamente a interface no navegador padrão.
 
-O endereço padrão é:
-
-```text
-http://127.0.0.1:7860
-```
-
-A interface web permite:
-
-- Começar uma anamnese.
-- Visualizar o nome e a idade do paciente.
-- Enviar perguntas e receber respostas.
-- Encerrar a entrevista.
-- Informar uma hipótese diagnóstica.
-- Selecionar a opção "Não sei".
-- Retornar à entrevista antes de confirmar o diagnóstico.
-- Registrar uma quebra de personagem.
-- Acessar o relatório PDF gerado.
-
-A interface utiliza tema claro, identidade visual personalizada e componentes centralizados.
-
-O servidor é disponibilizado localmente, sem compartilhamento público por meio do Gradio.
-
-A implementação atual foi projetada para uma sessão individual por execução da aplicação.
-
-Para iniciar uma nova sessão após a conclusão da anterior, encerre a aplicação e execute novamente `main_web.py`.
+O servidor Gradio é configurado para utilizar o endereço `127.0.0.1`, sem compartilhamento público.
 
 #### Interface pelo terminal
 
@@ -262,399 +454,556 @@ Para iniciar uma nova sessão após a conclusão da anterior, encerre a aplicaç
 python main.py
 ```
 
-Quando o paciente estiver disponível, digite a primeira pergunta.
-
-Cada resposta é apresentada integralmente após o término da chamada ao modelo.
+A entrevista é realizada diretamente no terminal.
 
 Os seguintes comandos estão disponíveis:
 
 | Comando | Finalidade |
 | --- | --- |
-| `/sair` | Encerrar a entrevista e informar uma hipótese diagnóstica |
-| `/fuga` | Interromper a sessão por quebra de personagem |
-| `/naosei` | Registrar a ausência de uma hipótese diagnóstica na etapa de conclusão |
+| `/sair` | Finalizar a entrevista e prosseguir para a conclusão diagnóstica. |
+| `/fuga` | Interromper a sessão por quebra de personagem. |
+| `/naosei` | Registrar a ausência de hipótese diagnóstica na etapa de conclusão. |
+
+Ambas as interfaces utilizam a mesma arquitetura de geração dos casos, inferência e avaliação pelo tutor.
 
 ### 6. Encerrar a aplicação
 
-Na interface web, pressione `Ctrl+C` no terminal responsável pela execução do Gradio.
+A interface web possui mecanismos de encerramento associados à conclusão ou interrupção da sessão.
 
-O servidor Ollama permanece disponível após o encerramento do simulador.
+A execução também pode ser interrompida pelo terminal utilizando `Ctrl+C`.
 
-Para encerrá-lo, pressione `Ctrl+C` no terminal em que foi iniciado.
+Após concluir a utilização da aplicação, o servidor Ollama iniciado manualmente pode ser encerrado utilizando `Ctrl+C` em seu respectivo terminal.
 
 ## Organização do projeto
 
 ```text
 TCC2/
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── requirements-lock.txt
 ├── main.py
 ├── main_web.py
-├── scripts/
-│   ├── __init__.py
-│   ├── pipeline.py
-│   ├── inferencia.py
-│   ├── gerador/
-│   │   ├── gerador.py
-│   │   └── catalogos/
-│   │       ├── diagnosticos.json
-│   │       ├── nomes.json
-│   │       ├── antecedentes.json
-│   │       ├── medicamentos.json
-│   │       ├── habitos.json
-│   │       └── psicossocial.json
-│   ├── simulador/
-│   │   ├── __init__.py
-│   │   ├── contexto.py
-│   │   ├── chat.py
-│   │   ├── historico.py
-│   │   ├── metricas.py
-│   │   ├── hardware.py
-│   │   └── logs.py
-│   ├── feedback/
-│   │   ├── __init__.py
-│   │   ├── avaliacao.py
-│   │   ├── tutor.py
-│   │   └── relatorio.py
-│   └── interface/
-│       ├── __init__.py
-│       ├── app.py
-│       ├── controle.py
-│       ├── layout.py
-│       └── assets/
-│           ├── estilos.css
-│           └── tema.js
+├── exportar_sessao.py
+│
 ├── prompts/
 │   ├── persona_paciente.txt
-│   └── feedback_tutor.txt
-├── registros/
-├── models/
-├── .venv/
-├── .gitignore
-├── requirements.txt
-└── README.md
+│   ├── tutor_anamnese.txt
+│   └── tutor_reflexao.txt
+│
+└── scripts/
+    ├── __init__.py
+    ├── inferencia.py
+    ├── pipeline.py
+    │
+    ├── gerador/
+    │   ├── __init__.py
+    │   ├── gerador.py
+    │   └── catalogos/
+    │       ├── antecedentes.json
+    │       ├── diagnosticos.json
+    │       ├── habitos.json
+    │       ├── medicamentos.json
+    │       ├── nomes.json
+    │       └── psicossocial.json
+    │
+    ├── simulador/
+    │   ├── __init__.py
+    │   ├── chat.py
+    │   ├── contexto.py
+    │   ├── hardware.py
+    │   ├── historico.py
+    │   ├── logs.py
+    │   └── metricas.py
+    │
+    ├── feedback/
+    │   ├── __init__.py
+    │   ├── avaliacao.py
+    │   ├── tutor.py
+    │   └── relatorio.py
+    │
+    └── interface/
+        ├── __init__.py
+        ├── app.py
+        ├── controle.py
+        ├── layout.py
+        └── assets/
+            ├── estilos.css
+            └── tema.js
 ```
 
-### Responsabilidades dos módulos
+Os diretórios `.venv/`, `models/` e `registros/` são criados localmente conforme a preparação do ambiente e a utilização da aplicação, não sendo incluídos no versionamento.
 
-| Arquivo ou diretório | Responsabilidade |
+### Pontos de entrada
+
+| Arquivo | Responsabilidade |
 | --- | --- |
-| `main.py` | Ponto de entrada da interface pelo terminal. |
-| `main_web.py` | Ponto de entrada da interface web. |
-| `scripts/pipeline.py` | Configuração e coordenação das etapas da simulação. |
-| `scripts/inferencia.py` | Chamadas ao Ollama e integração da coleta de métricas. |
-| `scripts/gerador/gerador.py` | Geração combinatória dos prontuários sintéticos. |
-| `scripts/gerador/catalogos/` | Parâmetros utilizados na geração dos casos. |
-| `scripts/simulador/contexto.py` | Construção dos contextos do paciente e do tutor. |
-| `scripts/simulador/chat.py` | Gerenciamento do ciclo de vida da anamnese e interação com o paciente. |
-| `scripts/simulador/historico.py` | Criação das pastas de sessão e armazenamento dos prontuários e conversas. |
-| `scripts/simulador/metricas.py` | Extração e armazenamento das métricas computacionais. |
-| `scripts/simulador/hardware.py` | Monitoramento de CPU, RAM, GPU e VRAM. |
-| `scripts/simulador/logs.py` | Configuração e gerenciamento dos logs de execução. |
-| `scripts/feedback/avaliacao.py` | Preparação dos dados encaminhados ao tutor. |
-| `scripts/feedback/tutor.py` | Geração, estruturação e validação da devolutiva educacional. |
-| `scripts/feedback/relatorio.py` | Geração do relatório PDF. |
-| `scripts/interface/app.py` | Configuração e inicialização do Gradio. |
-| `scripts/interface/controle.py` | Gerenciamento do estado e dos eventos da interface. |
-| `scripts/interface/layout.py` | Construção das telas e dos componentes visuais. |
-| `scripts/interface/assets/estilos.css` | Identidade visual e personalização dos componentes. |
-| `scripts/interface/assets/tema.js` | Controle do tema claro. |
-| `prompts/` | Instruções de comportamento do paciente e do tutor. |
+| `main.py` | Execução da simulação pelo terminal. |
+| `main_web.py` | Execução da simulação pela interface web. |
+| `exportar_sessao.py` | Consolidação dos registros experimentais em arquivos TXT. |
 
-## Arquitetura
+### Módulos de integração
 
-A aplicação é organizada em módulos com responsabilidades distintas, permitindo a utilização das mesmas funções de geração de casos, inferência, avaliação e coleta de métricas pelas interfaces web e terminal.
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `scripts/pipeline.py` | Integração do gerador, simulador, tutor e geração de relatórios. |
+| `scripts/inferencia.py` | Comunicação com o Ollama, gerenciamento da coleta de hardware e registro das métricas das chamadas. |
 
-A classe `SessaoAnamnese` encapsula o gerenciamento da entrevista, incluindo:
+### Geração dos casos
 
-- Carregamento do modelo.
-- Histórico das mensagens.
-- Processamento das perguntas.
-- Registro das respostas.
-- Registro da conclusão diagnóstica.
-- Descarregamento do modelo.
-- Encerramento e registro do estado da sessão.
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `gerador/gerador.py` | Carregamento dos catálogos, sorteio dos parâmetros, aplicação das restrições e construção dos prontuários sintéticos. |
+| `gerador/catalogos/` | Armazenamento dos parâmetros disponíveis para geração dos casos. |
 
-A camada de interface web utiliza a classe `ControleInterface` para gerenciar a navegação entre as telas e a interação com o backend.
+### Simulação e monitoramento
 
-Os arquivos CSS e JavaScript permanecem separados da lógica Python.
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `simulador/chat.py` | Gerenciamento do ciclo de vida da entrevista, mensagens, turnos e conclusão diagnóstica. |
+| `simulador/contexto.py` | Construção das representações textuais dos prontuários utilizadas pelos modelos. |
+| `simulador/hardware.py` | Identificação do hardware e coleta de métricas de utilização dos recursos computacionais. |
+| `simulador/historico.py` | Criação das pastas de sessão e registro das conversas, prontuários e eventos de auditoria. |
+| `simulador/logs.py` | Configuração e gerenciamento dos registros de execução. |
+| `simulador/metricas.py` | Extração, conversão e armazenamento das métricas computacionais. |
 
-```mermaid
-flowchart TD
-    A[Interface pelo terminal] --> C[Pipeline]
-    B[Interface web - Gradio] --> C
+### Avaliação e devolutiva
 
-    C --> D[Gerador de casos]
-    E[Catálogos JSON] --> D
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `feedback/avaliacao.py` | Recuperação dos dados da sessão e construção dos contextos das etapas do tutor. |
+| `feedback/tutor.py` | Execução das inferências do tutor e consolidação das respostas. |
+| `feedback/relatorio.py` | Interpretação do Markdown e geração da devolutiva em PDF. |
 
-    D --> F[Prontuário sintético]
-    F --> G[Contexto do paciente]
+### Interface web
 
-    G --> H[Sessão de anamnese]
-    H --> I[LLM local - Ollama]
-    I --> H
-
-    H --> J{Encerramento}
-
-    J -->|Conclusão diagnóstica ou Não sei| K[Preparação da avaliação]
-    J -->|Quebra de personagem| L[Encerramento sem feedback]
-
-    F --> K
-    K --> M[Tutor socrático]
-    M --> N[LLM local - Ollama]
-    N --> O[Validação do feedback]
-    O --> P[Relatório PDF]
-
-    H --> Q[Registros e métricas]
-    N --> Q
-    L --> Q
-```
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `interface/app.py` | Inicialização e encerramento da aplicação Gradio. |
+| `interface/controle.py` | Gerenciamento do estado da interface e integração com a pipeline. |
+| `interface/layout.py` | Construção das telas e associação dos componentes às ações. |
+| `interface/assets/estilos.css` | Personalização visual da aplicação. |
+| `interface/assets/tema.js` | Controle do tema visual. |
 
 ## Registros das sessões
 
 Cada sessão possui uma pasta própria, numerada sequencialmente.
 
-Uma sessão concluída com geração bem-sucedida do feedback pode apresentar os seguintes arquivos:
+Uma sessão concluída com geração bem-sucedida do feedback apresenta a seguinte estrutura:
 
 ```text
-registros/sessao_001/
-├── prontuario_oculto.json
-├── prompt_paciente.txt
-├── conversa.txt
-├── metricas.csv
-├── execucao.log
-├── prompt_tutor.json
-├── feedback_bruto.txt
-├── feedback.json
-└── relatorio.pdf
+registros/
+└── sessao_001/
+    ├── prontuario_oculto.json
+    ├── conversa.txt
+    ├── metricas.csv
+    ├── execucao.log
+    ├── auditoria_ia.jsonl
+    └── relatorio.pdf
 ```
 
 | Arquivo | Conteúdo |
 | --- | --- |
 | `prontuario_oculto.json` | Prontuário integral do paciente sintético, incluindo o diagnóstico de referência. |
-| `prompt_paciente.txt` | Instruções e contexto inicial efetivamente encaminhados à persona do paciente. |
-| `conversa.txt` | Identificação da sessão, modelo, falas com data e horário e conclusão diagnóstica. |
-| `metricas.csv` | Métricas das chamadas ao Ollama. |
-| `execucao.log` | Eventos de execução, informações de hardware, validações e eventuais falhas. |
-| `prompt_tutor.json` | Mensagens efetivamente encaminhadas ao tutor. |
-| `feedback_bruto.txt` | Resposta original produzida pela LLM no papel de tutor. |
-| `feedback.json` | Feedback estruturado após as validações realizadas pela aplicação. |
-| `relatorio.pdf` | Devolutiva educacional entregue ao entrevistador. |
+| `conversa.txt` | Identificação da sessão, modelo utilizado, perguntas, respostas, marcações temporais e conclusão diagnóstica. |
+| `metricas.csv` | Métricas das chamadas realizadas ao Ollama. |
+| `execucao.log` | Eventos de execução, informações de hardware, etapas concluídas, interrupções e eventuais falhas. |
+| `auditoria_ia.jsonl` | Prompts, contextos do tutor, respostas das etapas de avaliação e devolutiva consolidada. |
+| `relatorio.pdf` | Relatório educacional disponibilizado ao entrevistador. |
 
-A quantidade de arquivos depende das etapas efetivamente concluídas.
+A quantidade de arquivos depende das etapas efetivamente executadas.
 
-Sessões interrompidas antes da avaliação não possuem os arquivos relacionados ao tutor e ao relatório final.
+Sessões interrompidas antes da avaliação não apresentam necessariamente todos os registros de auditoria do tutor ou o relatório final.
 
-A numeração segue as pastas existentes em `registros/`.
+Os registros anteriores são preservados, permitindo análises retrospectivas do comportamento da arquitetura.
 
-Os registros anteriores são preservados para permitir análises retrospectivas e comparações entre diferentes etapas do desenvolvimento.
+### Auditoria dos modelos de linguagem
 
-O Git ignora os diretórios `registros/`, `models/` e `.venv/`.
+O arquivo `auditoria_ia.jsonl` utiliza o formato JSON Lines, no qual cada linha corresponde a um evento independente.
 
-## Métricas e interpretação
+Cada evento contém sua marcação temporal, identificação e dados associados.
 
-O paciente e o tutor utilizam a mesma função de inferência.
+Na configuração atual, uma sessão concluída normalmente apresenta os seguintes eventos:
 
-O campo `etapa` identifica o trabalho realizado em cada chamada:
+| Evento | Ocorrências | Finalidade |
+| --- | ---: | --- |
+| `prompt_persona` | 1 | Registro das instruções e do contexto inicial da persona. |
+| `prompt_tutor` | 2 | Registro das mensagens encaminhadas a cada etapa do tutor. |
+| `feedback_bruto` | 2 | Preservação da resposta original de cada etapa do tutor. |
+| `feedback_final` | 1 | Registro da devolutiva consolidada e do diagnóstico de referência. |
 
-| Etapa | O que foi medido |
+As respostas da persona são preservadas no arquivo `conversa.txt`.
+
+A auditoria permite recuperar os contextos efetivamente utilizados e examinar as respostas produzidas, inclusive quando apresentam inconsistências.
+
+## Exportação dos registros
+
+O script `exportar_sessao.py` consolida os registros textuais de uma ou mais sessões em um único arquivo TXT.
+
+Para exportar uma sessão:
+
+```powershell
+python exportar_sessao.py 1
+```
+
+Para exportar múltiplas sessões:
+
+```powershell
+python exportar_sessao.py 1 2 3
+```
+
+O script reúne, quando disponíveis:
+
+- Prontuário sintético.
+- Transcrição da entrevista.
+- Métricas computacionais.
+- Registros de execução.
+- Eventos de auditoria.
+
+Os arquivos são armazenados em:
+
+```text
+registros/exportacoes/
+```
+
+Exemplos de nomes dos arquivos:
+
+```text
+sessao_001.txt
+sessoes_001_002_003.txt
+```
+
+O relatório PDF não é incorporado à exportação textual e permanece na pasta original da sessão.
+
+A exportação não realiza novas inferências e não modifica os registros originais.
+
+## Métricas computacionais
+
+A persona e o tutor utilizam a mesma função de comunicação com o Ollama, permitindo registrar as métricas das diferentes etapas da simulação.
+
+### Etapas monitoradas
+
+| Etapa | Descrição |
 | --- | --- |
-| `carregamento_modelo` | Solicitação de carregamento antes da entrevista. |
-| `resposta_modelo` | Resposta do paciente a uma pergunta, identificada pelo número do turno. |
-| `descarregamento_modelo` | Solicitação de liberação do modelo ao encerrar a anamnese. |
-| `feedback_tutor` | Chamada única para avaliar a entrevista completa. |
+| `carregamento_modelo` | Solicitação de carregamento do modelo utilizado como paciente. |
+| `resposta_modelo` | Geração de uma resposta durante a entrevista. |
+| `descarregamento_modelo` | Solicitação de liberação do modelo utilizado como paciente. |
+| `tutor_anamnese` | Inferência responsável pela avaliação da condução da entrevista. |
+| `tutor_reflexao` | Inferência responsável pela avaliação diagnóstica e geração dos questionamentos reflexivos. |
 
-Na configuração atual, o modelo permanece carregado entre os turnos do paciente.
+Em uma sessão concluída normalmente, são realizadas quatro chamadas adicionais às chamadas correspondentes às respostas da persona: carregamento, descarregamento e as duas etapas do tutor.
 
-Ao encerrar a anamnese, a aplicação solicita seu descarregamento. O tutor realiza uma nova chamada com seu próprio contexto e solicita a liberação do modelo ao final.
+### Campos do arquivo CSV
 
-A janela de contexto está configurada em 8192 tokens para ambos os papéis.
+O arquivo `metricas.csv` utiliza codificação UTF-8 com BOM, ponto e vírgula como delimitador e vírgula como separador decimal.
 
-O modo de raciocínio explícito é desabilitado nas chamadas ao Ollama por meio do parâmetro `think=False`, quando suportado pelo modelo.
+Valores indisponíveis são representados por células vazias.
 
-### Campos do CSV
-
-O arquivo utiliza UTF-8 com BOM, ponto e vírgula como delimitador e vírgula decimal.
-
-Valores indisponíveis ficam com a célula vazia.
-
-| Campo | Significado |
+| Campo | Descrição |
 | --- | --- |
-| `sessao`, `horario`, `modelo` | Identificação da sessão, horário de gravação e modelo utilizado. |
-| `etapa`, `turno`, `status` | Etapa, turno quando aplicável e resultado da chamada. |
-| `duracao_cliente_s` | Tempo da chamada à API medido pelo cliente Python. |
-| `duracao_carregamento_s` | Tempo de carregamento informado pelo Ollama para a chamada, quando disponível. |
-| `tokens_entrada`, `tokens_saida` | Quantidades de tokens de entrada e de saída informadas pelo modelo. |
-| `duracao_processamento_entrada_s` | Tempo de processamento da entrada informado pelo Ollama. |
-| `duracao_geracao_s` | Tempo de geração da saída informado pelo Ollama. |
-| `tokens_gerados_por_segundo` | Tokens de saída divididos pelo tempo de geração. |
-| `motivo_encerramento` | Motivo de conclusão informado pelo Ollama. |
+| `sessao` | Identificação da sessão. |
+| `horario` | Horário de registro da chamada. |
+| `modelo` | Modelo utilizado. |
+| `etapa` | Etapa da simulação correspondente à chamada. |
+| `turno` | Número do turno, quando aplicável. |
+| `status` | Resultado da execução da chamada. |
+| `duracao_cliente_s` | Tempo da chamada ao Ollama medido pelo cliente Python, em segundos. |
+| `duracao_carregamento_s` | Duração do carregamento informada pelo Ollama, em segundos. |
+| `tokens_entrada` | Quantidade de tokens de entrada informada pelo Ollama. |
+| `tokens_saida` | Quantidade de tokens gerados informada pelo Ollama. |
+| `duracao_processamento_entrada_s` | Tempo de processamento da entrada, em segundos. |
+| `duracao_geracao_s` | Tempo de geração da saída, em segundos. |
+| `tokens_gerados_por_segundo` | Velocidade de geração de tokens. |
+| `motivo_encerramento` | Motivo de encerramento informado pelo Ollama. |
 | `gpu_uso_medio_pct` | Média das amostras de utilização da GPU. |
-| `vram_max_mib` | Maior ocupação de VRAM observada na placa durante a coleta. |
-| `cpu_ollama_medio_pct` | Uso médio de CPU do servidor Ollama e de seus processos descendentes, normalizado pela capacidade lógica total. |
-| `ram_ollama_max_mib` | Maior soma observada de memória residente desses processos, em MiB. |
+| `vram_max_mib` | Maior ocupação de VRAM observada durante a coleta, em MiB. |
+| `cpu_ollama_medio_pct` | Utilização média de CPU dos processos monitorados do Ollama. |
+| `ram_ollama_max_mib` | Maior soma observada de memória residente dos processos monitorados, em MiB. |
 
-O campo `duracao_cliente_s` inclui a espera pela chamada ao Ollama.
+### Latência
 
-Somar o tempo de carregamento ou geração a esse valor contaria parte da espera duas vezes.
+A duração da chamada ao modelo é medida utilizando `perf_counter()`.
 
-A preparação e o encerramento do coletor ficam fora desse cronômetro.
+O cronômetro é iniciado após a preparação do coletor de hardware e encerrado antes da finalização da coleta.
 
-O campo `duracao_anamnese_s`, registrado no log, inclui também o tempo que o entrevistador passa lendo e digitando.
+A latência representa o tempo de espera pela chamada síncrona à API do Ollama, incluindo os componentes envolvidos no processamento da solicitação.
 
-O carregamento inicial prepara o modelo. O processamento do prompt do paciente ocorre na primeira pergunta, que pode levar mais tempo que os turnos seguintes.
+As durações de carregamento, processamento de entrada e geração não devem ser somadas à latência do cliente, pois representam componentes do processamento já abrangido por essa medida.
 
-O status `sucesso` indica que a chamada à API foi concluída, não necessariamente que o conteúdo produzido está correto.
+Como as chamadas utilizam `stream=False`, não é realizada a medição do tempo até a geração do primeiro token (Time to First Token).
 
-A validação da estrutura do feedback ocorre em uma etapa posterior e é registrada no log.
+### Velocidade de geração
 
-### Escopo da coleta de hardware
+A velocidade de geração é calculada a partir das métricas disponibilizadas pelo Ollama:
 
-- O intervalo de coleta é de 0,2 segundo, configurado por `INTERVALO_COLETA_S` em `scripts/inferencia.py`.
-- CPU e RAM abrangem o servidor Ollama e seus processos descendentes.
-- Em um processador com 12 CPUs lógicas, um núcleo lógico ocupado durante toda a chamada corresponde a aproximadamente 8,33% da capacidade total.
-- A soma das memórias residentes pode contar páginas compartilhadas mais de uma vez.
-- GPU e VRAM são coletadas via NVML para a placa de índice `0`.
-- As leituras de GPU e VRAM incluem a utilização da placa por outros programas.
+```text
+Velocidade de geração = tokens de saída / duração da geração
+```
+
+O resultado é expresso em tokens por segundo.
+
+Para obter a velocidade agregada de um conjunto de chamadas, pode-se dividir a soma dos tokens gerados pela soma das respectivas durações de geração.
+
+### Duração da anamnese
+
+A duração total da anamnese é registrada separadamente no arquivo `execucao.log`.
+
+Essa medida inclui o tempo de interação do entrevistador, como leitura das respostas, elaboração das perguntas e registro da conclusão diagnóstica.
+
+Portanto, não corresponde exclusivamente ao tempo de inferência dos modelos.
+
+### Monitoramento de hardware
+
+A coleta utiliza um intervalo nominal de 0,2 segundo.
+
+O servidor Ollama é identificado a partir do processo associado à porta local 11434.
+
+A utilização de CPU e RAM considera o servidor e seus processos descendentes, enquanto a utilização de GPU e VRAM é obtida por meio da NVML para a placa de índice zero.
+
+A interpretação dessas métricas deve considerar:
+
+- O uso de CPU é normalizado pela capacidade lógica total do processador.
+- Em um processador com 12 CPUs lógicas, a utilização integral de uma CPU lógica corresponde a aproximadamente 8,33% da capacidade total.
+- A memória RAM corresponde à soma da memória residente (RSS) dos processos monitorados.
+- Páginas de memória compartilhadas podem ser contabilizadas mais de uma vez nessa soma.
+- As métricas de GPU e VRAM correspondem à utilização da placa como um todo, incluindo outros programas em execução.
+- Os valores máximos de RAM e VRAM correspondem aos maiores valores observados durante a amostragem, não necessariamente aos picos absolutos.
 - A média de utilização da GPU exige pelo menos um segundo de coleta e duas amostras periódicas.
-- Uma célula vazia pode indicar que a chamada foi curta demais ou que a métrica estava indisponível.
-- Os máximos de RAM e VRAM correspondem aos maiores valores observados por amostragem.
-- Falhas de coleta são registradas no log.
+- Métricas indisponíveis ou afetadas por falhas de coleta podem permanecer vazias.
+- As falhas de coleta são registradas nos logs de execução.
+
+O status de sucesso de uma chamada indica sua conclusão técnica, não a correção clínica ou semântica do conteúdo gerado.
 
 ## Configuração e personalização
 
-### Modelo de linguagem
+### Modelos de linguagem
 
-O modelo utilizado pelo paciente e pelo tutor pode ser alterado na constante `MODELO`, localizada em:
+Os modelos utilizados na simulação são definidos em `scripts/pipeline.py`:
 
-```text
-scripts/pipeline.py
+```python
+MODELO_PERSONA = "ministral-3:8b-instruct-2512-q4_K_M"
+MODELO_TUTOR = "ministral-3:14b-instruct-2512-q4_K_M"
 ```
 
-O modelo selecionado deve estar previamente disponível no Ollama.
+Os modelos configurados devem estar previamente disponíveis no Ollama.
 
-### Janela de contexto
+Outros modelos podem ser utilizados mediante alteração dessas constantes, mas sua compatibilidade com os prompts e o comportamento esperado da arquitetura deve ser avaliada separadamente.
 
-A configuração da janela de contexto utilizada nas chamadas ao modelo está localizada em:
+### Parâmetros de inferência
 
-```text
-scripts/inferencia.py
-```
+A comunicação com o Ollama é centralizada em `scripts/inferencia.py`.
 
-A chamada do tutor também define explicitamente o tamanho do contexto em:
+A configuração atual utiliza:
 
-```text
-scripts/feedback/tutor.py
-```
+| Parâmetro | Valor |
+| --- | --- |
+| `num_ctx` | 8192 |
+| `stream` | `False` |
+| `think` | `False` |
 
-A configuração atual é de 8192 tokens.
+O tamanho da janela de contexto também é definido explicitamente nas chamadas do tutor, em `scripts/feedback/tutor.py`.
+
+Os demais parâmetros de geração não são explicitamente configurados pela aplicação, sendo utilizados os comportamentos padrão do modelo e do Ollama.
+
+Durante a entrevista, o modelo utilizado como paciente permanece carregado entre os turnos. Após a conclusão, seu descarregamento é solicitado.
+
+Na primeira etapa do tutor, o modelo é mantido carregado por até 300 segundos. Na última etapa, seu descarregamento é solicitado ao final da inferência.
 
 ### Prompts
 
-As instruções de comportamento podem ser modificadas nos arquivos:
+As instruções dos modelos estão armazenadas nos seguintes arquivos:
 
 ```text
-prompts/persona_paciente.txt
-prompts/feedback_tutor.txt
+prompts/
+├── persona_paciente.txt
+├── tutor_anamnese.txt
+└── tutor_reflexao.txt
 ```
 
-O prompt do paciente define as regras de interpretação do prontuário e de interação durante a entrevista.
+| Arquivo | Finalidade |
+| --- | --- |
+| `persona_paciente.txt` | Definir as regras de interpretação do prontuário e de comportamento do paciente. |
+| `tutor_anamnese.txt` | Orientar a avaliação da condução da entrevista. |
+| `tutor_reflexao.txt` | Orientar a comparação diagnóstica e a formulação dos questionamentos reflexivos. |
 
-O prompt do tutor define a abordagem pedagógica e as características da devolutiva educacional.
+Alterações nesses arquivos podem modificar significativamente o comportamento dos modelos.
 
 ### Geração dos casos
 
-Os parâmetros utilizados para gerar os prontuários podem ser modificados nos catálogos localizados em:
+Os parâmetros disponíveis para geração dos prontuários estão localizados em:
 
 ```text
 scripts/gerador/catalogos/
 ```
 
-Alterações nas regras de combinação, elegibilidade e dependência entre parâmetros devem ser realizadas em:
+As regras de combinação, elegibilidade e dependência entre parâmetros são implementadas em:
 
 ```text
 scripts/gerador/gerador.py
 ```
 
+O gerador também pode ser executado independentemente, sem carregar os modelos de linguagem:
+
+```powershell
+python scripts/gerador/gerador.py
+```
+
+Nesse caso, o prontuário sintético gerado é apresentado no terminal.
+
 ### Interface web
 
-A estrutura das telas é definida em:
+A estrutura visual da aplicação é definida em:
 
 ```text
 scripts/interface/layout.py
 ```
 
-As configurações de identidade visual estão disponíveis em:
-
-```text
-scripts/interface/assets/estilos.css
-```
-
-O comportamento dos componentes e o gerenciamento da sessão são definidos em:
+O comportamento da interface é definido em:
 
 ```text
 scripts/interface/controle.py
 ```
 
-## Estado de desenvolvimento e avaliação experimental
+A personalização visual está localizada em:
 
-O projeto encontra-se em desenvolvimento como protótipo acadêmico.
+```text
+scripts/interface/assets/
+```
 
-As principais etapas implementadas são:
+## Reprodutibilidade
 
-- [x] Estruturação dos casos clínicos sintéticos.
-- [x] Geração combinatória de prontuários.
-- [x] Simulação da entrevista clínica com LLM local.
-- [x] Registro das conversas e dos prontuários.
-- [x] Monitoramento de desempenho e hardware.
-- [x] Implementação do tutor socrático.
-- [x] Geração de feedback estruturado.
-- [x] Validação textual das evidências do tutor.
-- [x] Geração automática de relatórios PDF.
-- [x] Preservação dos prompts e das respostas brutas.
-- [x] Implementação da interface web local.
-- [x] Modularização da interface web.
-- [ ] Avaliação integrada da versão atual.
-- [ ] Consolidação dos experimentos computacionais.
-- [ ] Análise dos resultados e das limitações.
+O repositório disponibiliza o código-fonte, os catálogos utilizados na geração dos casos, os prompts e as dependências necessárias para execução da arquitetura.
 
-Até o momento, foram realizadas 12 sessões exploratórias, distribuídas em quatro rodadas de testes, envolvendo diferentes configurações de modelos, quantizações, prompts e parâmetros de geração dos casos.
+O arquivo `requirements.txt` contém as dependências diretas do projeto.
 
-Essas sessões contribuíram para a identificação de problemas relacionados à fidelidade da persona, à interpretação temporal dos fatos clínicos, à fundamentação das observações do tutor e às limitações da janela de contexto.
+O arquivo `requirements-lock.txt` contém as versões das dependências diretas e transitivas presentes no ambiente experimental, obtidas por meio do comando:
 
-Os próximos experimentos contemplam a avaliação integrada das alterações recentes, incluindo:
+```powershell
+python -m pip freeze
+```
 
-- Fidelidade das respostas do paciente ao prontuário sintético.
-- Ocorrência de informações inventadas ou contraditórias.
-- Manutenção do personagem durante a entrevista.
-- Qualidade e coerência da devolutiva do tutor.
-- Correspondência textual das evidências apresentadas.
-- Comportamento do sistema na ausência de uma hipótese diagnóstica.
-- Funcionamento da interface web.
-- Desempenho computacional dos modelos.
-- Utilização dos recursos de hardware.
-- Comportamento em entrevistas mais extensas.
+Para reprodução das condições experimentais, recomenda-se preservar:
 
-As sessões exploratórias são preservadas separadamente na análise experimental, considerando as diferentes configurações utilizadas em cada etapa do desenvolvimento.
+- A versão do código-fonte utilizada.
+- Os arquivos de instruções dos modelos.
+- Os catálogos de parâmetros.
+- As versões das dependências.
+- A versão do Ollama.
+- Os identificadores dos modelos utilizados.
+- A configuração do hardware.
+- Os registros produzidos durante as sessões.
 
-A alteração simultânea de diferentes componentes limita a atribuição individual de eventuais melhorias observadas entre as rodadas.
+A geração dos prontuários utiliza sorteios aleatórios, sem configuração explícita de uma semente pela aplicação.
 
-## Limitações e escopo
+Os prontuários efetivamente gerados são preservados integralmente nos registros das sessões. Entretanto, a versão atual não disponibiliza um mecanismo específico para reexecutar automaticamente um caso previamente armazenado.
+
+A geração de respostas pelos modelos também apresenta comportamento não determinístico.
+
+Consequentemente, a reprodução do ambiente e do procedimento experimental não implica necessariamente a geração dos mesmos casos ou de respostas idênticas às observadas durante o desenvolvimento.
+
+## Avaliação experimental
+
+O desenvolvimento da arquitetura foi acompanhado por uma fase exploratória, composta por 49 sessões distribuídas em 18 rodadas de experimentação.
+
+Durante essa fase, foram investigadas diferentes configurações de modelos de linguagem, quantizações, instruções, representações dos prontuários e estratégias de geração da devolutiva educacional.
+
+As observações realizadas contribuíram para o refinamento da arquitetura e a identificação de limitações relacionadas:
+
+- À fidelidade da persona ao prontuário sintético.
+- À preservação de informações desconhecidas.
+- À manutenção do personagem durante a entrevista.
+- À adaptação ao perfil comunicativo.
+- À fundamentação das observações produzidas pelo tutor.
+- À interpretação da hipótese diagnóstica.
+- À elaboração dos questionamentos reflexivos.
+- Ao desempenho computacional dos modelos.
+- À utilização dos recursos de hardware.
+
+A configuração apresentada neste repositório corresponde à arquitetura selecionada ao término da fase exploratória.
+
+A avaliação final é conduzida utilizando uma configuração fixa, com casos gerados aleatoriamente e preservação dos registros produzidos durante as sessões.
+
+A análise contempla quatro dimensões principais:
+
+| Dimensão | Aspectos observados |
+| --- | --- |
+| Viabilidade operacional | Conclusão das sessões, falhas, interrupções e integridade dos registros. |
+| Desempenho computacional | Latência, velocidade de geração, utilização de CPU e GPU, RAM e VRAM. |
+| Comportamento da persona | Fidelidade ao prontuário, naturalidade, perfil comunicativo, inconsistências e manutenção do personagem. |
+| Comportamento do tutor | Pertinência das observações, concordância diagnóstica, fundamentação e elaboração dos questionamentos reflexivos. |
+
+As sessões exploratórias não constituem um experimento controlado de comparação entre modelos de linguagem, considerando as alterações realizadas em diferentes componentes durante o desenvolvimento.
+
+A avaliação possui caráter técnico e exploratório, não constituindo validação clínica ou pedagógica formal.
+
+## Privacidade e armazenamento
+
+Os prontuários utilizados na simulação são sintéticos e gerados por meio da combinação de parâmetros previamente definidos.
+
+A aplicação não utiliza prontuários hospitalares reais ou bases de dados contendo registros assistenciais de pacientes.
+
+Os nomes atribuídos aos pacientes são compostos a partir de listas de prenomes e sobrenomes, podendo apresentar coincidências com nomes de pessoas reais.
+
+As inferências são executadas localmente por meio do Ollama, sem necessidade de encaminhar os prontuários ou as entrevistas a serviços externos de inferência.
+
+Os registros produzidos são armazenados localmente no diretório `registros/`.
+
+Esse diretório, assim como os pesos dos modelos, ambientes virtuais e configurações privadas, é excluído do versionamento por meio do arquivo `.gitignore`.
+
+A interface web é destinada à utilização local e individual. A aplicação não foi desenvolvida como um serviço público ou multiusuário.
+
+Não devem ser inseridos dados reais de pacientes ou outras informações pessoais sensíveis durante a utilização do simulador.
+
+## Limitações
 
 O sistema foi desenvolvido como uma prova de conceito de uma arquitetura educacional baseada em modelos de linguagem executados localmente.
 
-Os prontuários utilizados são sintéticos e não correspondem a pacientes reais.
+Entre suas principais limitações, destacam-se:
 
-A coerência clínica dos casos, a fidelidade das respostas geradas e a qualidade pedagógica das devolutivas ainda estão sujeitas à avaliação.
+- Possibilidade de geração de informações ausentes ou contraditórias em relação ao prontuário sintético.
+- Possibilidade de transformação de informações desconhecidas em negativas.
+- Possibilidade de quebra de personagem durante a entrevista.
+- Aderência variável dos modelos ao perfil comunicativo atribuído.
+- Ausência de mecanismos automatizados de validação semântica das respostas.
+- Possibilidade de inconsistências entre as duas etapas do tutor.
+- Possibilidade de classificações diagnósticas incorretas e questionamentos inadequados.
+- Dependência da capacidade dos modelos de seguir instruções textuais.
+- Limitações associadas ao tamanho da janela de contexto.
+- Dependência dos recursos computacionais disponíveis.
+- Ausência de garantia de reprodução determinística dos casos e respostas.
+- Ausência de avaliação formal da eficácia educacional.
+- Ausência de validação clínica formal dos casos gerados e das devolutivas produzidas.
 
-A validação estrutural do feedback e a verificação textual das evidências não garantem a correção clínica ou a pertinência pedagógica das conclusões produzidas.
+As referências utilizadas na construção dos catálogos não constituem uma base de conhecimento consultada diretamente pelo tutor durante a inferência.
 
-O desempenho computacional depende do modelo selecionado, da quantização, do tamanho do contexto, da extensão da entrevista e dos recursos disponíveis no equipamento.
+A utilização de diretrizes e protocolos na definição dos parâmetros não garante, isoladamente, a validade clínica de todas as combinações geradas.
 
-A versão atual não constitui um sistema de diagnóstico clínico, não substitui profissionais de saúde e não deve ser utilizada para orientar decisões assistenciais reais.
+O diagnóstico de referência corresponde à condição clínica utilizada na construção do caso sintético, não a uma confirmação diagnóstica obtida por avaliação clínica real.
 
-A validação clínica formal e a avaliação da eficácia educacional permanecem como possibilidades de continuidade do trabalho.
+O sistema não substitui profissionais de saúde e não deve ser utilizado para orientar decisões assistenciais.
 
 ## Contexto acadêmico
 
-Projeto desenvolvido no âmbito do Trabalho de Conclusão de Curso II (TCC II) do curso de Informática Biomédica da Universidade Federal de Ciências da Saúde de Porto Alegre (UFCSPA).
+**Trabalho:** Arquitetura de IA Local para Simulação de Casos Clínicos Baseados em Protocolos por Geração Combinatória.
 
-O trabalho investiga a viabilidade técnica de uma arquitetura de simulação de anamneses clínicas e geração de devolutivas educacionais fundamentadas no método socrático, utilizando modelos de linguagem executados localmente.
+**Autor:** Matheus Castilhos.
+
+**Curso:** Bacharelado em Informática Biomédica.
+
+**Instituição:** Universidade Federal de Ciências da Saúde de Porto Alegre (UFCSPA).
+
+**Ano:** 2026.
+
+O projeto investiga a viabilidade técnica da integração entre geração combinatória de pacientes sintéticos, modelos de linguagem executados localmente e estratégias de devolutiva educacional fundamentadas no método socrático.
+
+A implementação disponibilizada neste repositório constitui material complementar ao trabalho acadêmico e busca contribuir para a transparência, a análise e a reprodução do procedimento experimental.
+
+## Como citar
+
+Caso utilize este software em trabalhos acadêmicos, consulte as informações de citação disponíveis no arquivo [CITATION.cff](CITATION.cff) ou utilize a opção "Cite this repository" disponibilizada pelo GitHub.
+
+## Licença
+
+O código-fonte e a documentação original deste projeto são disponibilizados sob a licença MIT, conforme descrito no arquivo [LICENSE](LICENSE).
+
+Os modelos de linguagem, bibliotecas e demais recursos de terceiros permanecem sujeitos às suas respectivas licenças.
