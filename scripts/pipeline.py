@@ -6,10 +6,9 @@ from scripts.gerador.gerador import gerar_caso
 from scripts.simulador.chat import iniciar_chat
 from scripts.feedback.tutor import gerar_feedback
 from scripts.feedback.relatorio import gerar_relatorio
-from scripts.simulador.historico import criar_historico
 from scripts.feedback.avaliacao import carregar_dados_avaliacao
 from scripts.simulador.contexto import carregar_prompt, montar_system_prompt
-
+from scripts.simulador.historico import criar_historico, registrar_auditoria
 
 # ============================================================
 # CONFIGURAÇÕES
@@ -64,10 +63,14 @@ def preparar_sessao() -> dict:
 
     pasta_sessao = caminho_historico.parent
 
-    # Preserva o prompt enviado à persona.
-    (pasta_sessao / "prompt_paciente.txt").write_text(
-        system_prompt,
-        encoding="utf-8",
+    # Registra o prompt enviado à persona.
+    registrar_auditoria(
+        pasta_sessao=pasta_sessao,
+        evento="prompt_persona",
+        dados={
+            "modelo": MODELO_PERSONA,
+            "prompt": system_prompt,
+        },
     )
 
     return {
@@ -104,10 +107,14 @@ def gerar_feedback_sessao(pasta_sessao: Path) -> Path | None:
         pasta_sessao=pasta_sessao,
     )
 
-    # Preserva o feedback estruturado e validado.
-    (pasta_sessao / "feedback.json").write_text(
-        feedback.model_dump_json(indent=2),
-        encoding="utf-8",
+    # Registra o feedback estruturado e validado.
+    registrar_auditoria(
+        pasta_sessao=pasta_sessao,
+        evento="feedback_validado",
+        dados={
+            "modelo": MODELO_TUTOR,
+            "feedback": feedback.model_dump(mode="json"),
+        },
     )
 
     caminho_relatorio = gerar_relatorio(

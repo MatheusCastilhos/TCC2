@@ -1,11 +1,11 @@
 # Script para chamar o modelo Ollama e registrar as métricas de cada chamada.
-import json
 import ollama
 from pathlib import Path
 from logging import Logger
 from time import perf_counter
 
 from scripts.simulador.metricas import registrar_metricas
+from scripts.simulador.historico import registrar_auditoria
 from scripts.simulador.hardware import ColetorHardware, localizar_servidor_ollama
 
 
@@ -165,24 +165,19 @@ def chamar_modelo(modelo: str, mensagens: list[dict], caminho_metricas: Path, lo
             thinking = texto_bruto
             texto_final = ""
 
-        # Preserva a saída original para análise experimental.
-        registro = {
-            "etapa": etapa,
-            "turno": turno,
-            "resposta_bruta": texto_bruto,
-            "thinking": thinking,
-            "resposta_final": texto_final,
-        }
-
-        caminho = (
-            caminho_metricas.parent / "respostas_medgemma.jsonl"
+        # Registra a saída original para análise experimental.
+        registrar_auditoria(
+            pasta_sessao=caminho_metricas.parent,
+            evento="resposta_medgemma",
+            dados={
+                "modelo": modelo,
+                "etapa": etapa,
+                "turno": turno,
+                "resposta_bruta": texto_bruto,
+                "thinking": thinking,
+                "resposta_final": texto_final,
+            },
         )
-
-        with caminho.open("a", encoding="utf-8") as arquivo:
-
-            arquivo.write(
-                json.dumps(registro, ensure_ascii=False) + "\n"
-            )
 
         if (
             not texto_final

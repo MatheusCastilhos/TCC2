@@ -64,3 +64,21 @@ def registrar_mensagem(caminho: Path, papel: str, conteudo: str) -> None:
     with open(caminho, "a", encoding="utf-8") as arquivo:
         arquivo.write(f"[{horario}] {papel}\n")
         arquivo.write(f"{conteudo}\n\n")
+
+# Função para registrar eventos de auditoria dos modelos de IA.
+def registrar_auditoria(pasta_sessao: Path, evento: str, dados: dict) -> None:
+
+    caminho = pasta_sessao / "auditoria_ia.jsonl"
+
+    registro = {
+        "horario": datetime.now().astimezone().isoformat(
+            timespec="milliseconds"
+        ),
+        "evento": evento,
+        "dados": dados,
+    }
+
+    with caminho.open("a", encoding="utf-8") as arquivo:
+        arquivo.write(
+            json.dumps(registro, ensure_ascii=False) + "\n"
+        )

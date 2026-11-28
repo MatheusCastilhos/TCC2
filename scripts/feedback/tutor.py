@@ -1,14 +1,14 @@
 # Script responsável por gerar o feedback do tutor a partir da avaliação do estudante.
 
-import json
-
 from pathlib import Path
 
 from pydantic import BaseModel, Field
 
 from scripts.inferencia import chamar_modelo
+from scripts.simulador.historico import registrar_auditoria
 from scripts.feedback.avaliacao import montar_mensagens_tutor
 from scripts.simulador.logs import criar_logger, encerrar_logger
+
 
 
 # ============================================================
@@ -73,11 +73,8 @@ class Feedback(FeedbackGerado):
 # ============================================================
 
 # Recupera exclusivamente as perguntas originais do entrevistador.
-def recuperar_evidencias(
-    pontos_fortes: list[PontoForteGerado],
-    transcricao: list[dict],
-    logger,
-) -> list[PontoForte]:
+def recuperar_evidencias(pontos_fortes: list[PontoForteGerado],
+    transcricao: list[dict], logger) -> list[PontoForte]:
 
     perguntas_entrevistador = {
         mensagem["turno"]: mensagem["fala"]
@@ -127,26 +124,21 @@ def recuperar_evidencias(
 # ============================================================
 
 # Gera a devolutiva educacional a partir dos dados da avaliação.
-def gerar_feedback(
-    modelo: str,
-    prompt_tutor: str,
-    dados_avaliacao: dict,
-    pasta_sessao: Path,
-) -> Feedback:
+def gerar_feedback(modelo: str, prompt_tutor: str, dados_avaliacao: dict, pasta_sessao: Path) -> Feedback:
 
     mensagens = montar_mensagens_tutor(
         prompt_tutor,
         dados_avaliacao,
     )
 
-    # Preserva as mensagens efetivamente enviadas ao tutor.
-    (pasta_sessao / "prompt_tutor.json").write_text(
-        json.dumps(
-            mensagens,
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
+    # Registra as mensagens efetivamente enviadas ao tutor.
+    registrar_auditoria(
+        pasta_sessao=pasta_sessao,
+        evento="prompt_tutor",
+        dados={
+            "modelo": modelo,
+            "mensagens": mensagens,
+        },
     )
 
     logger = criar_logger(pasta_sessao / "execucao.log")
@@ -169,12 +161,16 @@ def gerar_feedback(
             num_ctx=8192,
         )
 
-        # Preserva a resposta original da LLM.
+        # Registra a resposta da LLM antes da validação.
         resposta_bruta = resposta.message.content or ""
 
-        (pasta_sessao / "feedback_bruto.txt").write_text(
-            resposta_bruta,
-            encoding="utf-8",
+        registrar_auditoria(
+            pasta_sessao=pasta_sessao,
+            evento="feedback_bruto",
+            dados={
+                "modelo": modelo,
+                "resposta": resposta_bruta,
+            },
         )
 
         # Valida a estrutura da resposta produzida pela LLM.
