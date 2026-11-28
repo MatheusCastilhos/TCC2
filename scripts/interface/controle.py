@@ -66,17 +66,25 @@ class ControleInterface:
                 ),
             })
 
+        carregando_paciente = self.fase == "carregando_paciente"
+        chat_disponivel = self.fase == "chat"
+
         return (
             gr.update(visible=self.fase == "inicio"),
-            gr.update(visible=self.fase == "chat"),
+            gr.update(
+                visible=self.fase in ("carregando_paciente", "chat"),
+            ),
             gr.update(visible=self.fase == "diagnostico"),
             gr.update(visible=self.fase == "processamento"),
             gr.update(visible=self.fase == "final"),
-            identificacao,
+            gr.update(
+                value=identificacao,
+                visible=not carregando_paciente,
+            ),
             historico,
             gr.update(
                 value="",
-                interactive=pergunta_pendente is None,
+                interactive=chat_disponivel and pergunta_pendente is None,
             ),
             "",
             self.mensagem_final,
@@ -85,6 +93,10 @@ class ControleInterface:
                 if self.caminho_relatorio else None,
                 visible=self.caminho_relatorio is not None,
             ),
+            gr.update(visible=carregando_paciente),
+            gr.update(interactive=chat_disponivel),
+            gr.update(interactive=chat_disponivel),
+            gr.update(interactive=chat_disponivel),
         )
 
 
@@ -97,7 +109,13 @@ class ControleInterface:
     def comecar_anamnese(self):
 
         if self.fase != "inicio":
-            return self.atualizar_interface()
+            yield self.atualizar_interface()
+            return
+
+        # Exibe a interface antes de preparar o paciente.
+        self.fase = "carregando_paciente"
+
+        yield self.atualizar_interface()
 
         try:
 
@@ -124,12 +142,16 @@ class ControleInterface:
 
                 self.sessao = None
 
+            self.fase = "inicio"
+
+            yield self.atualizar_interface()
+
             raise gr.Error(
                 "Não foi possível iniciar a anamnese. "
                 "Verifique o Ollama e os registros de execução."
             )
 
-        return self.atualizar_interface()
+        yield self.atualizar_interface()
 
 
     # ========================================================
@@ -357,11 +379,14 @@ class ControleInterface:
         self.fase = "final"
 
         self.mensagem_final = (
-            "## Entrevista interrompida\n"
+            "## Entrevista interrompida\n\n"
             "Foi registrada uma quebra de personagem.\n\n"
-            "Os dados da sessão foram preservados "
-            "para análise posterior."
+            "Nenhum feedback será gerado. Os dados da sessão "
+            "foram preservados para análise posterior.\n\n"
+            "Encerrando o simulador..."
         )
+
+        self.evento_encerramento.set()
 
         return self.atualizar_interface()
 

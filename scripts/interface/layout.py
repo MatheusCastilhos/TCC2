@@ -69,6 +69,18 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
                     elem_classes=["tela"],
                 ) as tela_chat:
 
+                    carregamento_paciente = gr.HTML(
+                        """
+                        <div class="carregamento-paciente" role="status">
+                            <div class="carregamento-animacao"
+                                aria-hidden="true"></div>
+                            <h2>Gerando paciente...</h2>
+                            <p>Preparando o caso clínico e carregando o modelo.</p>
+                        </div>
+                        """,
+                        visible=False,
+                    )
+                    
                     identificacao_paciente = gr.Markdown(
                         elem_id="identificacao",
                         elem_classes=["texto-centralizado"],
@@ -268,6 +280,10 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             campo_diagnostico,
             texto_final,
             arquivo_pdf,
+            carregamento_paciente,
+            botao_enviar,
+            botao_fuga,
+            botao_encerrar,
         ]
 
         opcoes_evento = {
@@ -280,6 +296,8 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
         # Iniciar anamnese.
         botao_comecar.click(
             fn=controle.comecar_anamnese,
+            show_progress="hidden",
+            trigger_mode="once",
             **opcoes_evento,
         )
 
@@ -356,6 +374,23 @@ def construir_interface(controle: ControleInterface, titulo: str) -> gr.Blocks:
             fn=controle.registrar_fuga,
             show_progress="hidden",
             **opcoes_evento,
+        ).then(
+            fn=None,
+            inputs=texto_final,
+            outputs=None,
+            js="""
+            (mensagem) => {
+                if (
+                    mensagem &&
+                    mensagem.includes("Entrevista interrompida")
+                ) {
+                    setTimeout(() => {
+                        window.close();
+                    }, 2000);
+                }
+            }
+            """,
+            queue=False,
         )
 
     return aplicativo

@@ -26,7 +26,7 @@ CAMINHO_PROMPT_TUTOR = (
     PASTA_PROJETO / "prompts" / "feedback_tutor.txt"
 )
 
-MODELO = "qwen3:4b-instruct-2507-q8_0"
+MODELO = "medgemma1.5:4b-it-q4_K_M"
 
 
 # ============================================================
