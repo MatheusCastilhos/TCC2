@@ -190,4 +190,59 @@ def chamar_modelo(modelo: str, mensagens: list[dict], caminho_metricas: Path, lo
 
         resposta.message.content = texto_final
 
+    # Tratamento específico do thinking do LFM2.5 8B-A1B.
+    if (
+        modelo == "lfm2.5:8b-a1b-q4_K_M"
+        and etapa in ("resposta_modelo", "feedback_tutor")
+    ):
+
+        texto_bruto = resposta.message.content or ""
+
+        thinking = getattr(resposta.message, "thinking", None)
+        texto_final = texto_bruto.strip()
+
+        if texto_final.startswith("<think>"):
+
+            if "</think>" in texto_final:
+
+                thinking, texto_final = texto_final.split(
+                    "</think>", 1
+                )
+
+                thinking = (
+                    thinking.removeprefix("<think>").strip()
+                )
+
+                texto_final = texto_final.strip()
+
+            else:
+
+                thinking = texto_final
+                texto_final = ""
+
+        # Registra a saída original para análise experimental.
+        registrar_auditoria(
+            pasta_sessao=caminho_metricas.parent,
+            evento="resposta_lfm",
+            dados={
+                "modelo": modelo,
+                "etapa": etapa,
+                "turno": turno,
+                "resposta_bruta": texto_bruto,
+                "thinking": thinking,
+                "resposta_final": texto_final,
+            },
+        )
+
+        if (
+            not texto_final
+            or "<think>" in texto_final
+            or "</think>" in texto_final
+        ):
+            raise ValueError(
+                "LFM2.5 não produziu uma resposta final válida."
+            )
+
+        resposta.message.content = texto_final
+    
     return resposta
