@@ -56,10 +56,10 @@ def preparar_sessao() -> dict:
     )
 
     caminho_historico = criar_historico(
-    pasta_registros=PASTA_REGISTROS,
-    modelo=MODELO_PERSONA,
-    caso=nome_paciente,
-    prontuario=prontuario,
+        pasta_registros=PASTA_REGISTROS,
+        modelo=MODELO_PERSONA,
+        caso=nome_paciente,
+        prontuario=prontuario,
     )
 
     pasta_sessao = caminho_historico.parent
