@@ -1,13 +1,39 @@
-# Ambiente e cache Python
+# Ambientes virtuais
 .venv/
+venv/
+
+# Cache e arquivos temporários do Python
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Configurações privadas
 .env
+.env.*
+!.env.example
+
+# Configurações locais de IDEs
+.vscode/
+.idea/
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
 
 # Modelos locais
 models/
+*.gguf
+*.safetensors
 
-# Registros gerados pelas sessões
+# Registros e resultados das sessões
 registros/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Arquivos de cobertura de testes
+.coverage
+htmlcov/

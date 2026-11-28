@@ -644,7 +644,6 @@ def gerar_caso():
         "interacao": sortear_interacao(psicossocial["interacao"])
     }
 
-
 # ============================================================
 # TESTE INDEPENDENTE DO GERADOR
 # ============================================================
