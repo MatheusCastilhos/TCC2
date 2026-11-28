@@ -196,4 +196,3 @@ def chamar_modelo(modelo: str, mensagens: list[dict], caminho_metricas: Path, lo
         resposta.message.content = texto_final
 
     return resposta
-    return resposta

@@ -325,9 +325,12 @@ class ControleInterface:
                 )
 
             self.mensagem_final = (
-                "## Erro na geração do feedback\n"
-                "Consulte os registros de execução."
+                "## Erro na geração do feedback\n\n"
+                "Consulte os registros de execução.\n\n"
+                "Encerrando o simulador..."
             )
+
+            self.evento_encerramento.set()
 
         self.fase = "final"
 
