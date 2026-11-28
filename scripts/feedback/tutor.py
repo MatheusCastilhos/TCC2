@@ -10,7 +10,7 @@ from scripts.feedback.avaliacao import montar_contextos_tutor, montar_mensagens_
 # ETAPAS DO TUTOR
 # ============================================================
 
-ETAPAS_TUTOR = ("anamnese", "reflexao", "fundamentacao")
+ETAPAS_TUTOR = ("anamnese", "reflexao")
 
 # ============================================================
 # GERAÇÃO DO FEEDBACK

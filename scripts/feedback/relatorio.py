@@ -1,4 +1,5 @@
 # Script responsável pela geração do relatório em PDF.
+import mistune
 from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -7,25 +8,146 @@ from reportlab.lib import colors
 from reportlab.lib.units import mm
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, PageBreak
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, PageBreak, ListFlowable, ListItem, HRFlowable
+
 
 # ============================================================
 # FORMATAÇÃO DO TEXTO
 # ============================================================
 
+_markdown = mistune.create_markdown(renderer="ast")
+
+# Formatação de textos que não utilizam Markdown.
 def _texto(conteudo: str) -> str:
     return escape(conteudo).replace("\n", "<br/>")
 
 
-# Adiciona o texto ao relatório, preservando os parágrafos.
+# Converte marcações internas em tags aceitas pelo ReportLab.
+def _inline_markdown(tokens: list) -> str:
+
+    partes = []
+
+    for token in tokens:
+
+        tipo = token["type"]
+        filhos = token.get("children", [])
+
+        texto = (
+            _inline_markdown(filhos)
+            if filhos
+            else escape(token.get("raw", ""))
+        )
+
+        if tipo == "strong": texto = f"<b>{texto}</b>"
+
+        elif tipo == "emphasis": texto = f"<i>{texto}</i>"
+
+        elif tipo == "codespan": texto = f'<font name="Courier">{texto}</font>'
+
+        elif tipo == "linebreak": texto = "<br/>"
+
+        elif tipo == "softbreak": texto = " "
+
+        partes.append(texto)
+
+    return "".join(partes)
+
+
+# Converte blocos Markdown em elementos do ReportLab.
+def _blocos_markdown(tokens: list, estilo: ParagraphStyle) -> list:
+
+    elementos = []
+
+    for token in tokens:
+
+        tipo = token["type"]
+        filhos = token.get("children", [])
+
+        if tipo == "blank_line":
+            continue
+
+        # Parágrafos e títulos.
+        if tipo in ("paragraph", "block_text", "heading"):
+
+            texto = _inline_markdown(filhos)
+
+            if tipo == "heading":
+                texto = f"<b>{texto}</b>"
+
+            if texto.strip():
+                elementos.append(Paragraph(texto, estilo))
+
+        # Listas numeradas e não numeradas.
+        elif tipo == "list":
+
+            atributos = token.get("attrs", {})
+            ordenada = atributos.get("ordered", False)
+
+            itens = []
+
+            for item in filhos:
+
+                blocos = _blocos_markdown(
+                    item.get("children", []),
+                    estilo,
+                )
+
+                if blocos:
+                    itens.append(ListItem(blocos))
+
+            if itens:
+
+                elementos.append(
+                    ListFlowable(
+                        itens,
+                        bulletType="1" if ordenada else "bullet",
+                        start=(
+                            str(atributos.get("start", 1))
+                            if ordenada
+                            else None
+                        ),
+                        bulletFormat="%s." if ordenada else None,
+                        leftIndent=18,
+                        bulletFontSize=estilo.fontSize,
+                        spaceAfter=6,
+                    )
+                )
+
+        # Separadores horizontais.
+        elif tipo == "thematic_break":
+
+            elementos.append(
+                HRFlowable(
+                    width="100%",
+                    thickness=0.5,
+                    color=colors.lightgrey,
+                    spaceBefore=6,
+                    spaceAfter=6,
+                )
+            )
+
+        # Preservação de conteúdos não tratados explicitamente.
+        elif filhos:
+
+            elementos.extend(
+                _blocos_markdown(filhos, estilo)
+            )
+
+        elif token.get("raw"):
+
+            elementos.append(
+                Paragraph(_texto(token["raw"]), estilo)
+            )
+
+    return elementos
+
+
+# Adiciona o conteúdo Markdown ao relatório.
 def adicionar_texto(elementos: list, conteudo: str, estilo: ParagraphStyle) -> None:
 
-    for paragrafo in conteudo.split("\n\n"):
+    tokens = _markdown(conteudo)
 
-        paragrafo = paragrafo.strip()
-
-        if paragrafo:
-            elementos.append(Paragraph (_texto(paragrafo), estilo))
+    elementos.extend(_blocos_markdown(tokens, estilo))
 
 # ============================================================
 # GERAÇÃO DO RELATÓRIO
@@ -100,30 +222,7 @@ def gerar_relatorio(feedback: dict[str, str], diagnostico_referencia: str, pasta
 
 
     # ========================================================
-    # REFLEXÃO DIAGNÓSTICA
-    # ========================================================
-
-    elementos.append(
-        Paragraph("Reflexão diagnóstica", secao)
-    )
-
-    elementos.append(
-        Paragraph(
-            "Reflita sobre as questões a seguir antes "
-            "de consultar o diagnóstico de referência.",
-            corpo,
-        )
-    )
-
-    adicionar_texto(
-        elementos,
-        feedback["reflexao"],
-        corpo,
-    )
-
-
-    # ========================================================
-    # DIAGNÓSTICO DE REFERÊNCIA
+    # AVALIAÇÃO DIAGNÓSTICA E REFLEXÃO
     # ========================================================
 
     elementos.append(PageBreak())
@@ -141,16 +240,9 @@ def gerar_relatorio(feedback: dict[str, str], diagnostico_referencia: str, pasta
         )
     )
 
-    elementos.append(
-        Paragraph(
-            "<b>Fundamentação clínica:</b>",
-            corpo,
-        )
-    )
-
     adicionar_texto(
         elementos,
-        feedback["fundamentacao"],
+        feedback["reflexao"],
         corpo,
     )
 
@@ -160,10 +252,9 @@ def gerar_relatorio(feedback: dict[str, str], diagnostico_referencia: str, pasta
 
     elementos.append(
         Paragraph(
-            "A fundamentação clínica apresentada é baseada "
-            "no prontuário original do caso sintético, "
-            "podendo incluir informações que não foram "
-            "obtidas durante a entrevista.",
+            "A devolutiva apresentada foi gerada por inteligência "
+            "artificial com finalidade educacional e pode conter "
+            "imprecisões.",
             corpo,
         )
     )
@@ -177,7 +268,6 @@ def gerar_relatorio(feedback: dict[str, str], diagnostico_referencia: str, pasta
             corpo,
         )
     )
-
 
     # ========================================================
     # EXPORTAÇÃO DO PDF

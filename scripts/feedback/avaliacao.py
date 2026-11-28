@@ -99,6 +99,7 @@ def formatar_entrevista(transcricao: list[dict]) -> str:
     return "\n\n".join(falas)
 
 
+
 # ============================================================
 # CONSTRUÇÃO DOS CONTEXTOS DO TUTOR
 # ============================================================
@@ -131,8 +132,7 @@ def montar_contextos_tutor(dados_avaliacao: dict) -> dict[str, str]:
         prontuario
     )
 
-    # Contexto compartilhado pelas etapas de avaliação
-    # da anamnese e reflexão diagnóstica.
+    # Contexto compartilhado pelas duas etapas do tutor.
     contexto_entrevista = (
         f"IDENTIFICAÇÃO DO PACIENTE\n"
         f"{identificacao}\n\n"
@@ -146,10 +146,7 @@ def montar_contextos_tutor(dados_avaliacao: dict) -> dict[str, str]:
         "reflexao": (
             f"{contexto_entrevista}\n\n"
             f"HIPÓTESE DIAGNÓSTICA DO ENTREVISTADOR\n"
-            f"{hipotese}"
-        ),
-
-        "fundamentacao": (
+            f"{hipotese}\n\n"
             f"PRONTUÁRIO DO CASO SINTÉTICO\n"
             f"{descricao_prontuario}\n\n"
             f"DIAGNÓSTICO DE REFERÊNCIA\n"
