@@ -273,7 +273,6 @@ class ControleInterface:
 
             self.caminho_relatorio = gerar_feedback_sessao(
                 pasta_sessao=self.sessao.pasta_sessao,
-                modelo="medgemma1.5:4b-it-q4_K_M",
             )
 
             if self.caminho_relatorio is None:

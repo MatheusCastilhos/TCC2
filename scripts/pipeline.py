@@ -26,7 +26,8 @@ CAMINHO_PROMPT_TUTOR = (
     PASTA_PROJETO / "prompts" / "feedback_tutor.txt"
 )
 
-MODELO = "qwen3:4b-instruct-2507-q4_K_M"
+MODELO_PERSONA = "qwen3:4b-instruct-2507-q4_K_M"
+MODELO_TUTOR = "medgemma1.5:4b-it-q4_K_M"
 
 
 # ============================================================
@@ -55,10 +56,10 @@ def preparar_sessao() -> dict:
     )
 
     caminho_historico = criar_historico(
-        pasta_registros=PASTA_REGISTROS,
-        modelo=MODELO,
-        caso=nome_paciente,
-        prontuario=prontuario,
+    pasta_registros=PASTA_REGISTROS,
+    modelo=MODELO_PERSONA,
+    caso=nome_paciente,
+    prontuario=prontuario,
     )
 
     pasta_sessao = caminho_historico.parent
@@ -71,7 +72,7 @@ def preparar_sessao() -> dict:
 
     return {
         "system_prompt": system_prompt,
-        "modelo": MODELO,
+        "modelo": MODELO_PERSONA,
         "caminho_historico": caminho_historico,
         "nome_paciente": nome_paciente,
         "idade_paciente": identidade["idade"],
@@ -83,10 +84,7 @@ def preparar_sessao() -> dict:
 # ============================================================
 
 # Gera o feedback educacional e retorna o caminho do PDF.
-def gerar_feedback_sessao(
-    pasta_sessao: Path,
-    modelo: str,
-) -> Path | None:
+def gerar_feedback_sessao(pasta_sessao: Path) -> Path | None:
 
     dados_avaliacao = carregar_dados_avaliacao(
         pasta_sessao
@@ -100,7 +98,7 @@ def gerar_feedback_sessao(
     )
 
     feedback = gerar_feedback(
-        modelo=modelo,
+        modelo=MODELO_TUTOR,
         prompt_tutor=prompt_tutor,
         dados_avaliacao=dados_avaliacao,
         pasta_sessao=pasta_sessao,
@@ -160,8 +158,7 @@ def executar_sessao() -> None:
     )
 
     caminho_relatorio = gerar_feedback_sessao(
-    pasta_sessao=pasta_sessao,
-    modelo="medgemma1.5:4b-it-q4_K_M",
+        pasta_sessao=pasta_sessao,
     )
 
     print(
