@@ -485,6 +485,8 @@ TCC2/
 ├── main.py
 ├── main_web.py
 ├── exportar_sessao.py
+├── LICENSE
+├── CITATION.cff
 │
 ├── prompts/
 │   ├── persona_paciente.txt
