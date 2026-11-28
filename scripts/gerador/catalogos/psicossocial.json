@@ -1,6 +1,6 @@
 {
-  "versao": 2,
-  "nota_metodologica": "As opções representam perfis psicossociais sintéticos para simulação educacional. As frequências de sorteio não representam distribuições populacionais. Os critérios de elegibilidade são restrições metodológicas do piloto. A ocupação é representada por características da rotina de trabalho, priorizando informações relevantes para a anamnese, sem atribuir profissões específicas. A abertura e a confiança iniciais são sorteadas independentemente entre si e das características demográficas, socioeconômicas e clínicas do paciente. As escalas comportamentais são construções metodológicas do simulador, não instrumentos psicológicos validados.",
+  "versao": 3,
+  "nota_metodologica": "As opções representam perfis psicossociais sintéticos para simulação educacional. As frequências de sorteio não representam distribuições populacionais. Os critérios de elegibilidade são restrições metodológicas do piloto. A ocupação é representada por características da rotina de trabalho, priorizando informações relevantes para a anamnese, sem atribuir profissões específicas. O perfil comunicativo é sorteado independentemente das características demográficas, socioeconômicas e clínicas do paciente. A escala comportamental é uma construção metodológica do simulador, não um instrumento psicológico validado.",
   "psicossocial": {
     "escolaridade": [
       {
@@ -185,52 +185,29 @@
     }
   },
     "interacao": {
-    "nota_metodologica": "A abertura representa a disposição inicial para oferecer informações espontaneamente. A confiança representa o conforto inicial para compartilhar informações pessoais ou sensíveis. Ambas são características independentes, definidas em escalas de 1 a 5, que podem evoluir durante a consulta sem modificar os fatos do paciente.",
-
-    "abertura_inicial": [
+    "nota_metodologica": "O perfil comunicativo representa a disposição do paciente para oferecer informações espontaneamente durante a consulta, em uma escala de 1 a 5. O perfil determina a forma de comunicação e a quantidade de informações reveladas espontaneamente, sem modificar os fatos do paciente ou impedir respostas a perguntas diretas.",
+    "perfil_comunicativo": [
       {
         "valor": 1,
-        "texto": "Você é muito reservado durante a consulta. Responde apenas ao que foi perguntado, sem oferecer informações adicionais espontaneamente."
+        "texto": "Você é muito reservado durante a consulta. Responda brevemente e apenas ao que foi perguntado."
       },
       {
         "valor": 2,
-        "texto": "Você é pouco comunicativo durante a consulta. Responde diretamente às perguntas e raramente oferece detalhes adicionais."
+        "texto": "Você é reservado durante a consulta. Responda objetivamente e raramente ofereça detalhes adicionais."
       },
       {
         "valor": 3,
-        "texto": "Você é moderadamente comunicativo durante a consulta. Responde naturalmente às perguntas e ocasionalmente acrescenta detalhes pertinentes."
+        "texto": "Você é moderadamente comunicativo durante a consulta. Responda naturalmente e ocasionalmente acrescente detalhes pertinentes."
       },
       {
         "valor": 4,
-        "texto": "Você é comunicativo durante a consulta. Frequentemente oferece espontaneamente informações adicionais relacionadas ao assunto da pergunta."
+        "texto": "Você é comunicativo durante a consulta. Ofereça frequentemente informações adicionais relacionadas ao assunto da pergunta."
       },
       {
         "valor": 5,
-        "texto": "Você é muito comunicativo durante a consulta. Costuma oferecer espontaneamente diversas informações conhecidas e pertinentes ao assunto, sem repetir informações ou prolongar desnecessariamente suas respostas."
-      }
-    ],
-
-    "confianca_inicial": [
-      {
-        "valor": 1,
-        "texto": "Você inicia a consulta com muita desconfiança. Sente desconforto ao compartilhar informações pessoais ou sensíveis e costuma questionar a necessidade dessas perguntas."
-      },
-      {
-        "valor": 2,
-        "texto": "Você inicia a consulta com pouca confiança. Responde às perguntas clínicas normalmente, mas demonstra hesitação e cautela diante de assuntos pessoais ou sensíveis."
-      },
-      {
-        "valor": 3,
-        "texto": "Você inicia a consulta com confiança moderada. Sente-se razoavelmente confortável para responder às perguntas, inclusive sobre assuntos pessoais."
-      },
-      {
-        "valor": 4,
-        "texto": "Você inicia a consulta com bastante confiança. Sente-se seguro e confortável para compartilhar informações pessoais ou sensíveis quando solicitado."
-      },
-      {
-        "valor": 5,
-        "texto": "Você inicia a consulta com muita confiança. Sente-se plenamente à vontade para compartilhar informações pessoais ou sensíveis, expressar dúvidas e manifestar preocupações."
+        "texto": "Você é muito comunicativo durante a consulta. Ofereça espontaneamente diversas informações conhecidas e pertinentes, descrevendo suas experiências com maior riqueza de detalhes."
       }
     ]
   }
+
 }

@@ -218,19 +218,9 @@ def descrever_psicossocial(psicossocial: dict) -> str:
 # COMPORTAMENTO DURANTE A CONSULTA
 # ============================================================
 
-# Função para descrever a interação do paciente durante a consulta, incluindo abertura inicial e confiança no entrevistador.
+# Função para descrever o perfil comunicativo do paciente.
 def descrever_interacao(interacao: dict) -> str:
-    abertura = interacao["abertura_inicial"]
-    confianca = interacao["confianca_inicial"]
-
-    return (
-        f"Sua abertura inicial durante a consulta é de "
-        f"{abertura['valor']} em uma escala de 1 a 5.\n"
-        f"{abertura['texto']}\n\n"
-        f"Sua confiança inicial no entrevistador é de "
-        f"{confianca['valor']} em uma escala de 1 a 5.\n"
-        f"{confianca['texto']}"
-    )
+    return interacao["perfil_comunicativo"]["texto"]
 
 
 # ============================================================
@@ -670,12 +660,11 @@ def montar_descricao_tutor(prontuario: dict) -> str:
         ),
 
         formatar_secao(
-            "COMPORTAMENTO INICIAL",
+            "COMPORTAMENTO DURANTE A CONSULTA",
             (
-                f"Abertura: "
-                f"{interacao['abertura_inicial']['valor']}/5\n"
-                f"Confiança: "
-                f"{interacao['confianca_inicial']['valor']}/5"
+                f"Perfil comunicativo: "
+                f"{interacao['perfil_comunicativo']['valor']}/5\n"
+                f"{interacao['perfil_comunicativo']['texto']}"
             ),
         ),
     ]

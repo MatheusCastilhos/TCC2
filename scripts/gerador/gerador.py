@@ -597,11 +597,10 @@ def sortear_psicossocial(catalogo, identidade):
         "renda_pessoal_mensal": sortear_opcao(rendas),
     }
 
-# Função que sorteia a interação inicial com base no catálogo fornecido.
+# Função que sorteia o perfil comunicativo do paciente.
 def sortear_interacao(catalogo):
     return {
-        "abertura_inicial": sortear_opcao(catalogo["abertura_inicial"]),
-        "confianca_inicial": sortear_opcao(catalogo["confianca_inicial"]),
+        "perfil_comunicativo": sortear_opcao(catalogo["perfil_comunicativo"]),
     }
 
 
