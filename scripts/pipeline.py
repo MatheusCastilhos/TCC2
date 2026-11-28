@@ -27,7 +27,7 @@ CAMINHOS_PROMPTS_TUTOR = {
 }
 
 MODELO_PERSONA = "ministral-3:8b-instruct-2512-q4_K_M"
-MODELO_TUTOR = "ministral-3:8b-instruct-2512-q4_K_M"
+MODELO_TUTOR = "ministral-3:14b-instruct-2512-q4_K_M"
 
 
 # ============================================================
