@@ -1,4 +1,5 @@
-# Script para carregar os dados da sessão de avaliação, formatar a entrevista e montar o contexto do tutor.
+# Script responsável pelo carregamento dos dados da avaliação
+# e pela construção dos contextos do tutor.
 
 import re
 import json
@@ -7,7 +8,6 @@ from pathlib import Path
 from scripts.simulador.contexto import montar_descricao_tutor
 
 
-# Formato dos cabeçalhos registrados no arquivo conversa.txt.
 CABECALHO_MENSAGEM = re.compile(
     r"^\[\d{4}-\d{2}-\d{2}T[\d:.+-]+\] "
     r"(Usuário|Paciente|Diagnóstico final do entrevistador)$",
@@ -19,7 +19,6 @@ CABECALHO_MENSAGEM = re.compile(
 # CARREGAMENTO DOS DADOS DA SESSÃO
 # ============================================================
 
-# Função para carregar os dados da sessão de avaliação.
 def carregar_dados_avaliacao(pasta_sessao: Path) -> dict | None:
 
     caminho_conversa = pasta_sessao / "conversa.txt"
@@ -55,7 +54,7 @@ def carregar_dados_avaliacao(pasta_sessao: Path) -> dict | None:
         if papel in participantes
     ]
 
-    # Verifica se existe pelo menos um turno completo de entrevista.
+    # Verifica se existe pelo menos um turno completo.
     possui_turno_completo = any(
         anterior["participante"] == "entrevistador"
         and atual["participante"] == "paciente"
@@ -69,16 +68,6 @@ def carregar_dados_avaliacao(pasta_sessao: Path) -> dict | None:
 
     if not possui_turno_completo:
         return None
-
-    # Numera os turnos da entrevista.
-    turno = 0
-
-    for mensagem in transcricao:
-
-        if mensagem["participante"] == "entrevistador":
-            turno += 1
-
-        mensagem["turno"] = turno
 
     caminho_prontuario = pasta_sessao / "prontuario_oculto.json"
 
@@ -96,81 +85,84 @@ def carregar_dados_avaliacao(pasta_sessao: Path) -> dict | None:
 # FORMATAÇÃO DA ENTREVISTA
 # ============================================================
 
-# Formata a entrevista distinguindo as perguntas das respostas.
-def formatar_entrevista(
-    transcricao: list[dict],
-    diagnostico_final: str,
-) -> str:
+def formatar_entrevista(transcricao: list[dict]) -> str:
 
     falas = []
 
     for mensagem in transcricao:
 
-        turno = mensagem["turno"]
-        participante = mensagem["participante"]
+        participante = mensagem["participante"].capitalize()
         fala = mensagem["fala"]
 
-        if participante == "entrevistador":
-
-            falas.append(
-                f"TURNO_PERGUNTA {turno} — ENTREVISTADOR\n"
-                f"{fala}"
-            )
-
-        elif participante == "paciente":
-
-            falas.append(
-                f"TURNO_RESPOSTA {turno} — PACIENTE\n"
-                f"{fala}"
-            )
-
-    falas.append(
-        "DIAGNÓSTICO FINAL DO ENTREVISTADOR\n"
-        + diagnostico_final
-    )
+        falas.append(f"{participante}: {fala}")
 
     return "\n\n".join(falas)
 
 
 # ============================================================
-# CONSTRUÇÃO DO CONTEXTO DO TUTOR
+# CONSTRUÇÃO DOS CONTEXTOS DO TUTOR
 # ============================================================
 
-# Monta o contexto com o prontuário oculto, a referência e a entrevista.
-def montar_contexto_tutor(dados_avaliacao: dict) -> str:
+def montar_contextos_tutor(dados_avaliacao: dict) -> dict[str, str]:
 
     prontuario = dados_avaliacao["prontuario_oculto"]
 
-    descricao = montar_descricao_tutor(prontuario)
+    identidade = prontuario["identidade"]
 
-    diagnostico_referencia = prontuario["diagnostico_referencia"]["nome"]
+    identificacao = (
+        f"Paciente: {identidade['nome']} "
+        f"{identidade['sobrenome']}\n"
+        f"Idade: {identidade['idade']} anos"
+    )
 
     entrevista = formatar_entrevista(
-        transcricao=dados_avaliacao["transcricao"],
-        diagnostico_final=dados_avaliacao[
-            "diagnostico_final_do_entrevistador"
-        ],
+        dados_avaliacao["transcricao"]
     )
 
-    return (
-        f"PRONTUÁRIO OCULTO DO PACIENTE\n"
-        f"{descricao}\n\n"
-        f"DIAGNÓSTICO DE REFERÊNCIA\n"
-        f"{diagnostico_referencia}\n\n"
-        f"ENTREVISTA NA ÍNTEGRA\n"
+    hipotese = dados_avaliacao[
+        "diagnostico_final_do_entrevistador"
+    ]
+
+    diagnostico_referencia = prontuario[
+        "diagnostico_referencia"
+    ]["nome"]
+
+    descricao_prontuario = montar_descricao_tutor(
+        prontuario
+    )
+
+    # Contexto compartilhado pelas etapas de avaliação
+    # da anamnese e reflexão diagnóstica.
+    contexto_entrevista = (
+        f"IDENTIFICAÇÃO DO PACIENTE\n"
+        f"{identificacao}\n\n"
+        f"ENTREVISTA\n"
         f"{entrevista}"
     )
+
+    return {
+        "anamnese": contexto_entrevista,
+
+        "reflexao": (
+            f"{contexto_entrevista}\n\n"
+            f"HIPÓTESE DIAGNÓSTICA DO ENTREVISTADOR\n"
+            f"{hipotese}"
+        ),
+
+        "fundamentacao": (
+            f"PRONTUÁRIO DO CASO SINTÉTICO\n"
+            f"{descricao_prontuario}\n\n"
+            f"DIAGNÓSTICO DE REFERÊNCIA\n"
+            f"{diagnostico_referencia}"
+        ),
+    }
 
 
 # ============================================================
 # CONSTRUÇÃO DAS MENSAGENS PARA A LLM
 # ============================================================
 
-# Monta as mensagens enviadas ao tutor socrático.
-def montar_mensagens_tutor(
-    prompt_tutor: str,
-    dados_avaliacao: dict,
-) -> list[dict]:
+def montar_mensagens_tutor(prompt_tutor: str, contexto: str) -> list[dict]:
 
     return [
         {
@@ -179,8 +171,6 @@ def montar_mensagens_tutor(
         },
         {
             "role": "user",
-            "content": montar_contexto_tutor(
-                dados_avaliacao
-            ),
+            "content": contexto,
         },
     ]

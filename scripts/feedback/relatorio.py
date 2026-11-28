@@ -1,5 +1,4 @@
-# Script para gerar o relatório em PDF com base no feedback do tutor.
-
+# Script responsável pela geração do relatório em PDF.
 from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -7,23 +6,32 @@ from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.units import mm
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, PageBreak
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, PageBreak
 
-from scripts.feedback.tutor import Feedback
+# ============================================================
+# FORMATAÇÃO DO TEXTO
+# ============================================================
 
-
-# Formata o texto preservando caracteres especiais e quebras de linha.
 def _texto(conteudo: str) -> str:
     return escape(conteudo).replace("\n", "<br/>")
 
+
+# Adiciona o texto ao relatório, preservando os parágrafos.
+def adicionar_texto(elementos: list, conteudo: str, estilo: ParagraphStyle) -> None:
+
+    for paragrafo in conteudo.split("\n\n"):
+
+        paragrafo = paragrafo.strip()
+
+        if paragrafo:
+            elementos.append(Paragraph (_texto(paragrafo), estilo))
 
 # ============================================================
 # GERAÇÃO DO RELATÓRIO
 # ============================================================
 
-# Gera o relatório em PDF e salva na pasta da sessão.
-def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
+def gerar_relatorio(feedback: dict[str, str], diagnostico_referencia: str, pasta_sessao: Path) -> Path:
 
     caminho_pdf = pasta_sessao / "relatorio.pdf"
 
@@ -36,7 +44,7 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
         parent=estilos["BodyText"],
         fontSize=11,
         leading=16,
-        spaceAfter=6,
+        spaceAfter=10,
     )
 
     secao = ParagraphStyle(
@@ -46,14 +54,6 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
         spaceBefore=14,
         spaceAfter=8,
         keepWithNext=True,
-    )
-
-    pergunta = ParagraphStyle(
-        "Pergunta reflexiva",
-        parent=corpo,
-        leftIndent=10,
-        spaceBefore=4,
-        spaceAfter=10,
     )
 
     diagnostico = ParagraphStyle(
@@ -85,84 +85,18 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
 
 
     # ========================================================
-    # PONTOS FORTES
+    # AVALIAÇÃO DA ANAMNESE
     # ========================================================
 
     elementos.append(
-        Paragraph("Pontos fortes", secao)
+        Paragraph("Avaliação da anamnese", secao)
     )
 
-    if not feedback.pontos_fortes:
-
-        elementos.append(
-            Paragraph(
-                "Nenhum ponto forte registrado "
-                "com referência a uma pergunta válida.",
-                corpo,
-            )
-        )
-
-    for ponto in feedback.pontos_fortes:
-
-        elementos.append(
-            Paragraph(
-                _texto(ponto.observacao),
-                corpo,
-            )
-        )
-
-        elementos.append(
-            Paragraph(
-                f"<b>Pergunta {ponto.turno_pergunta} "
-                f"do entrevistador:</b> "
-                + _texto(ponto.evidencia_da_entrevista),
-                corpo,
-            )
-        )
-
-        elementos.append(
-            Spacer(1, 3 * mm)
-        )
-
-
-    # ========================================================
-    # OPORTUNIDADES DE MELHORIA
-    # ========================================================
-
-    elementos.append(
-        Paragraph("Oportunidades de melhoria", secao)
+    adicionar_texto(
+        elementos,
+        feedback["anamnese"],
+        corpo,
     )
-
-    if not feedback.oportunidades_de_melhoria:
-
-        elementos.append(
-            Paragraph(
-                "Nenhuma oportunidade de melhoria "
-                "registrada pelo tutor.",
-                corpo,
-            )
-        )
-
-    for melhoria in feedback.oportunidades_de_melhoria:
-
-        elementos.append(
-            Paragraph(
-                _texto(melhoria.observacao),
-                corpo,
-            )
-        )
-
-        elementos.append(
-            Paragraph(
-                "<b>Para refletir:</b> "
-                + _texto(melhoria.pergunta_reflexiva),
-                pergunta,
-            )
-        )
-
-        elementos.append(
-            Spacer(1, 3 * mm)
-        )
 
 
     # ========================================================
@@ -181,17 +115,11 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
         )
     )
 
-    for numero, questao in enumerate(
-        feedback.reflexao_diagnostica.perguntas_reflexivas,
-        start=1,
-    ):
-
-        elementos.append(
-            Paragraph(
-                f"{numero}. {_texto(questao)}",
-                pergunta,
-            )
-        )
+    adicionar_texto(
+        elementos,
+        feedback["reflexao"],
+        corpo,
+    )
 
 
     # ========================================================
@@ -207,9 +135,7 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
     elementos.append(
         Paragraph(
             "<b>"
-            + _texto(
-                feedback.diagnostico_de_referencia.diagnostico
-            )
+            + _texto(diagnostico_referencia)
             + "</b>",
             diagnostico,
         )
@@ -222,17 +148,24 @@ def gerar_relatorio(feedback: Feedback, pasta_sessao: Path) -> Path:
         )
     )
 
-    elementos.append(
-        Paragraph(
-            _texto(
-                feedback.diagnostico_de_referencia.fundamentacao
-            ),
-            corpo,
-        )
+    adicionar_texto(
+        elementos,
+        feedback["fundamentacao"],
+        corpo,
     )
 
     elementos.append(
         Spacer(1, 6 * mm)
+    )
+
+    elementos.append(
+        Paragraph(
+            "A fundamentação clínica apresentada é baseada "
+            "no prontuário original do caso sintético, "
+            "podendo incluir informações que não foram "
+            "obtidas durante a entrevista.",
+            corpo,
+        )
     )
 
     elementos.append(

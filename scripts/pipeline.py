@@ -4,7 +4,7 @@ from pathlib import Path
 
 from scripts.gerador.gerador import gerar_caso
 from scripts.simulador.chat import iniciar_chat
-from scripts.feedback.tutor import gerar_feedback
+from scripts.feedback.tutor import gerar_feedback, ETAPAS_TUTOR
 from scripts.feedback.relatorio import gerar_relatorio
 from scripts.feedback.avaliacao import carregar_dados_avaliacao
 from scripts.simulador.contexto import carregar_prompt, montar_system_prompt
@@ -21,12 +21,13 @@ CAMINHO_PROMPT_PACIENTE = (
     PASTA_PROJETO / "prompts" / "persona_paciente.txt"
 )
 
-CAMINHO_PROMPT_TUTOR = (
-    PASTA_PROJETO / "prompts" / "feedback_tutor.txt"
-)
+CAMINHOS_PROMPTS_TUTOR = {
+    etapa: PASTA_PROJETO / "prompts" / f"tutor_{etapa}.txt"
+    for etapa in ETAPAS_TUTOR
+}
 
 MODELO_PERSONA = "ministral-3:8b-instruct-2512-q4_K_M"
-MODELO_TUTOR = "ministral-3:14b-instruct-2512-q4_K_M"
+MODELO_TUTOR = "ministral-3:8b-instruct-2512-q4_K_M"
 
 
 # ============================================================
@@ -82,6 +83,7 @@ def preparar_sessao() -> dict:
     }
 
 
+
 # ============================================================
 # GERAÇÃO DO FEEDBACK
 # ============================================================
@@ -96,29 +98,40 @@ def gerar_feedback_sessao(pasta_sessao: Path) -> Path | None:
     if dados_avaliacao is None:
         return None
 
-    prompt_tutor = carregar_prompt(
-        CAMINHO_PROMPT_TUTOR
-    )
+    # Carrega os prompts das etapas do tutor.
+    prompts_tutor = {
+        etapa: carregar_prompt(caminho)
+        for etapa, caminho in CAMINHOS_PROMPTS_TUTOR.items()
+    }
 
+    # Executa as etapas de geração da devolutiva.
     feedback = gerar_feedback(
         modelo=MODELO_TUTOR,
-        prompt_tutor=prompt_tutor,
+        prompts_tutor=prompts_tutor,
         dados_avaliacao=dados_avaliacao,
         pasta_sessao=pasta_sessao,
     )
 
-    # Registra o feedback estruturado e validado.
+    # Recupera o diagnóstico de referência original.
+    diagnostico_referencia = dados_avaliacao[
+        "prontuario_oculto"
+    ]["diagnostico_referencia"]["nome"]
+
+    # Registra a devolutiva final na auditoria.
     registrar_auditoria(
         pasta_sessao=pasta_sessao,
-        evento="feedback_validado",
+        evento="feedback_final",
         dados={
             "modelo": MODELO_TUTOR,
-            "feedback": feedback.model_dump(mode="json"),
+            "diagnostico_referencia": diagnostico_referencia,
+            "feedback": feedback,
         },
     )
 
+    # Gera o relatório a partir dos textos produzidos.
     caminho_relatorio = gerar_relatorio(
         feedback=feedback,
+        diagnostico_referencia=diagnostico_referencia,
         pasta_sessao=pasta_sessao,
     )
 
