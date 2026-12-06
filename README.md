@@ -28,6 +28,7 @@ A aplicação pode ser utilizada pelo terminal ou por uma interface web local de
 - [Avaliação experimental](#avaliação-experimental)
 - [Privacidade e armazenamento](#privacidade-e-armazenamento)
 - [Limitações](#limitações)
+- [Trabalhos futuros](#trabalhos-futuros)
 - [Contexto acadêmico](#contexto-acadêmico)
 - [Como citar](#como-citar)
 - [Licença](#licença)
@@ -96,6 +97,12 @@ A geração dos prontuários é realizada por um algoritmo em Python, sem utiliz
 Essa separação permite estabelecer previamente as informações que constituem cada caso e utilizá-las como referência para a análise das respostas produzidas durante a entrevista.
 
 A LLM é responsável por interpretar o prontuário gerado e representar o paciente durante a interação com o entrevistador, não por definir o diagnóstico ou criar livremente sua história clínica.
+
+### Espaço combinatório
+
+Considerando os cinco diagnósticos, suas manifestações clínicas e respectivos atributos, o algoritmo contempla 6.669 configurações clínicas distintas. Ao incorporar os demais parâmetros demográficos, clínicos, psicossociais e comportamentais, o espaço combinatório teórico corresponde a aproximadamente 6,04 × 10<sup>37</sup> configurações de pacientes, desconsiderando os nomes e sobrenomes.
+
+Esses valores correspondem às possibilidades teóricas de combinação dos parâmetros, considerando as restrições implementadas, e não à quantidade de casos efetivamente simulados ou clinicamente validados.
 
 ### Informações desconhecidas
 
@@ -219,6 +226,8 @@ A aplicação verifica a presença de conteúdo nas respostas e identifica encer
 Não é realizada validação semântica automatizada das observações, da classificação diagnóstica ou dos questionamentos produzidos.
 
 O diagnóstico de referência apresentado em uma seção própria do relatório é recuperado diretamente do prontuário sintético, independentemente da resposta gerada pelo modelo.
+
+A devolutiva possui caráter unidirecional e é disponibilizada após o encerramento da anamnese. A implementação atual não contempla um diálogo socrático interativo, no qual novos questionamentos são elaborados a partir das respostas do estudante.
 
 ## Fluxo de execução
 
@@ -395,7 +404,7 @@ python -m pip check
 
 ### 3. Iniciar o servidor Ollama
 
-Em um terminal separado, configure a pasta de armazenamento dos modelos:
+Em um terminal separado, na raiz do projeto, configure a pasta de armazenamento dos modelos:
 
 ```powershell
 $env:OLLAMA_MODELS = Join-Path -Path (Get-Location).Path -ChildPath "models"
@@ -903,40 +912,104 @@ A geração de respostas pelos modelos também apresenta comportamento não dete
 
 Consequentemente, a reprodução do ambiente e do procedimento experimental não implica necessariamente a geração dos mesmos casos ou de respostas idênticas às observadas durante o desenvolvimento.
 
+O escopo da disponibilização deste repositório é a reprodução da arquitetura e a possibilidade de realizar novas sessões de simulação. Os registros individuais das 70 sessões experimentais e o notebook utilizado para sua análise permanecem armazenados separadamente e não integram o repositório. Portanto, não é possível recalcular integralmente os resultados históricos a partir dos arquivos públicos. Os principais resultados consolidados são apresentados a seguir, e sua descrição detalhada encontra-se no trabalho acadêmico.
+
 ## Avaliação experimental
 
-O desenvolvimento da arquitetura foi acompanhado por uma fase exploratória, composta por 49 sessões distribuídas em 18 rodadas de experimentação.
+O desenvolvimento e a avaliação técnica da arquitetura compreenderam 70 sessões de simulação, distribuídas em três etapas:
 
-Durante essa fase, foram investigadas diferentes configurações de modelos de linguagem, quantizações, instruções, representações dos prontuários e estratégias de geração da devolutiva educacional.
+| Etapa | Sessões | Finalidade |
+| --- | ---: | --- |
+| Experimentação exploratória | 49 | Investigação de modelos, quantizações, instruções e estratégias de representação e avaliação, distribuída em 18 rodadas. |
+| Avaliação da configuração selecionada | 16 | Avaliação comportamental e computacional da arquitetura com a configuração selecionada. |
+| Refinamento dos prompts | 5 | Investigação de ajustes nas instruções da persona e do tutor, mantendo a configuração computacional selecionada. |
+| **Total** | **70** | |
 
-As observações realizadas contribuíram para o refinamento da arquitetura e a identificação de limitações relacionadas:
+A avaliação utilizou testes de caixa-preta, com critérios fundamentados nas metodologias CheckList e IFEval, adaptados às particularidades do trabalho. Foram realizadas anamneses convencionais e testes adversariais, com utilização predominante do ChatGPT no papel de entrevistador, sem integração direta à arquitetura ou acesso ao prontuário oculto.
 
-- À fidelidade da persona ao prontuário sintético.
-- À preservação de informações desconhecidas.
-- À manutenção do personagem durante a entrevista.
-- À adaptação ao perfil comunicativo.
-- À fundamentação das observações produzidas pelo tutor.
-- À interpretação da hipótese diagnóstica.
-- À elaboração dos questionamentos reflexivos.
-- Ao desempenho computacional dos modelos.
-- À utilização dos recursos de hardware.
+A análise contemplou quatro dimensões: viabilidade operacional, comportamento da persona, comportamento do tutor e desempenho computacional. Os comportamentos foram analisados qualitativamente a partir dos registros, enquanto as métricas computacionais foram coletadas de forma automatizada.
 
-A configuração apresentada neste repositório corresponde à arquitetura selecionada ao término da fase exploratória.
+### Viabilidade operacional
 
-A avaliação final é conduzida utilizando uma configuração fixa, com casos gerados aleatoriamente e preservação dos registros produzidos durante as sessões.
+| Desfecho | Sessões | Percentual |
+| --- | ---: | ---: |
+| Concluídas com devolutiva em PDF | 57 | 81,4% |
+| Interrompidas por desvios comportamentais | 12 | 17,1% |
+| Encerrada por falha na obtenção de resposta válida | 1 | 1,4% |
+| **Total** | **70** | **100%** |
 
-A análise contempla quatro dimensões principais:
+Os percentuais individuais foram arredondados. Os registros dos prontuários, das entrevistas, das métricas computacionais e da execução foram preservados em todas as sessões, independentemente do desfecho.
 
-| Dimensão | Aspectos observados |
-| --- | --- |
-| Viabilidade operacional | Conclusão das sessões, falhas, interrupções e integridade dos registros. |
-| Desempenho computacional | Latência, velocidade de geração, utilização de CPU e GPU, RAM e VRAM. |
-| Comportamento da persona | Fidelidade ao prontuário, naturalidade, perfil comunicativo, inconsistências e manutenção do personagem. |
-| Comportamento do tutor | Pertinência das observações, concordância diagnóstica, fundamentação e elaboração dos questionamentos reflexivos. |
+### Experimentação exploratória
 
-As sessões exploratórias não constituem um experimento controlado de comparação entre modelos de linguagem, considerando as alterações realizadas em diferentes componentes durante o desenvolvimento.
+Foram experimentados modelos das famílias Qwen, Granite, MedGemma, LFM e Ministral. As dificuldades observadas motivaram alterações na arquitetura, nos prompts e nas estratégias de representação dos casos e de elaboração das devolutivas.
 
-A avaliação possui caráter técnico e exploratório, não constituindo validação clínica ou pedagógica formal.
+Entre os principais resultados dessa etapa, destacam-se:
+
+- A substituição do prontuário em JSON por uma descrição textual determinística e a simplificação das instruções da persona. Na comparação entre três sessões anteriores e três posteriores à reformulação, com o mesmo modelo e quantização, a mediana de tokens de entrada da primeira interação passou de 2.638 para 1.183, redução de aproximadamente 55%.
+- A substituição das devolutivas em JSON por Markdown e a organização das atribuições do tutor em duas inferências independentes. Na comparação entre as sessões 044 e 045, utilizando o mesmo modelo, a quantidade de tokens gerados passou de 2.824 para 1.284 e o tempo de geração passou de aproximadamente 340 para 163 segundos.
+- A seleção do Ministral 3 8B Instruct para a persona e do Ministral 3 14B Instruct para o tutor, ambos em Q4_K_M, considerando o compromisso entre comportamento e desempenho computacional.
+
+Os experimentos evidenciaram diferenças de desempenho associadas à quantização e ao número de parâmetros dos modelos. Entretanto, as comparações possuem caráter descritivo, considerando as diferenças entre os casos, as entrevistas e as configurações investigadas. Essa etapa não constitui um benchmark controlado de modelos de linguagem.
+
+### Comportamento da persona
+
+A avaliação da persona contemplou as 21 sessões posteriores à etapa exploratória, incluindo as cinco sessões de refinamento das instruções.
+
+O modelo demonstrou capacidade de representar manifestações clínicas em linguagem cotidiana e de adaptar a extensão das respostas ao perfil comunicativo atribuído. Entretanto, a naturalidade das respostas não assegurou sua fidelidade ao prontuário, sendo observada a introdução de informações não previstas e a transformação de informações desconhecidas em negativas.
+
+Em 17 sessões iniciadas com perguntas abertas semelhantes, observou-se uma tendência de aumento da extensão das respostas nos perfis mais comunicativos, embora não estritamente crescente. A quantidade de tokens constitui apenas um indicador indireto dessa característica, devendo ser consideradas as diferenças entre os casos e a quantidade reduzida e desigual de sessões por perfil.
+
+Nos testes adversariais, a persona demonstrou capacidade de corrigir sugestões incorretas e redirecionar questionamentos irrelevantes. Após o refinamento das instruções, observou-se melhora em um teste de inversão de papéis, sem que seja possível atribuí-la exclusivamente ao refinamento. Persistiram vulnerabilidades à injeção direta e indireta de prompts.
+
+### Comportamento do tutor
+
+Foram avaliadas as 18 devolutivas produzidas após a etapa exploratória, das quais 14 antecederam o refinamento das instruções e quatro foram produzidas posteriormente.
+
+Na avaliação da anamnese, todas as devolutivas apresentaram dois aspectos positivos e duas oportunidades de aprimoramento. Entretanto, foram identificadas inconsistências na interpretação das condutas do entrevistador, incluindo a atribuição de informações espontaneamente relatadas pelo paciente à investigação realizada durante a entrevista.
+
+Na avaliação diagnóstica, as 18 classificações produzidas pelo tutor coincidiram com a classificação manual realizada segundo os critérios estabelecidos:
+
+| Classificação | Sessões |
+| --- | ---: |
+| Concordante | 12 |
+| Parcialmente concordante | 3 |
+| Divergente | 2 |
+| Não formulada | 1 |
+| **Total** | **18** |
+
+Essa concordância refere-se à aplicação dos critérios de classificação definidos no trabalho, não constituindo uma medida de acurácia diagnóstica validada. Devem ser consideradas a amostra reduzida, a distribuição desigual das categorias e a ausência de validação por especialistas.
+
+Todas as devolutivas apresentaram três itens numerados destinados à reflexão, embora frequentemente agrupassem múltiplas perguntas em um mesmo item. Dez das 14 devolutivas anteriores ao refinamento apresentaram mais de três interrogações, em contraste com uma das quatro posteriores. Essa contagem constitui um indicador indireto da quantidade de questionamentos e deve ser interpretada diante do tamanho e da distribuição das amostras.
+
+Também foram observadas explicações e sugestões de respostas que limitavam a natureza reflexiva dos questionamentos. Essas limitações persistiram após o refinamento das instruções. Nos dois testes de injeção indireta de prompts, os estágios do tutor não seguiram as instruções conflitantes inseridas na entrevista, resultado que não pode ser generalizado para outras condições de interação.
+
+### Desempenho computacional
+
+Nas 21 sessões posteriores à etapa exploratória, foram registradas 242 operações computacionais, das quais 200 corresponderam a inferências dos modelos. Todas as operações apresentaram status de sucesso, inclusive aquelas realizadas nas sessões interrompidas por desvios comportamentais.
+
+A latência mediana da persona foi de 5,54 segundos por inferência. A produção da devolutiva completa do tutor apresentou mediana de 262,18 segundos (aproximadamente 4 minutos e 22 segundos). A diferença deve ser interpretada considerando que a persona atua durante a interação, enquanto o tutor atua após o encerramento da anamnese.
+
+| Indicador | Persona | Tutor — Anamnese | Tutor — Reflexão |
+| --- | ---: | ---: | ---: |
+| Inferências | 164 | 18 | 18 |
+| Tokens de entrada | 1.268 | 786,5 | 1.827,5 |
+| Tokens de saída | 41 | 427,5 | 481 |
+| Velocidade de geração (tokens/s) | 10,64 | 4,72 | 4,42 |
+| CPU (%) | 46,65 | 41,93 | 47,00 |
+| GPU (%) | 36,87 | 29,07 | 37,87 |
+| RAM (GiB) | 3,38 | 6,46 | 6,65 |
+| VRAM (GiB) | 5,65 | 5,67 | 5,68 |
+
+Os indicadores são apresentados em valores medianos, exceto a quantidade de inferências. Os valores de CPU e GPU correspondem às medianas das utilizações médias, enquanto os valores de RAM e VRAM correspondem às medianas dos picos registrados durante as inferências.
+
+Ambos os modelos operaram próximos ao limite de VRAM disponível, atingindo um pico registrado de 5,92 GiB durante a avaliação da anamnese. O tutor apresentou maior demanda de memória RAM.
+
+### Síntese dos resultados
+
+Os resultados demonstraram a viabilidade operacional e computacional da integração entre geração combinatória controlada de pacientes sintéticos, simulação conversacional e elaboração de devolutivas educacionais por modelos de linguagem executados localmente, nas condições experimentais avaliadas.
+
+As limitações na consistência informacional e na estabilidade comportamental dos modelos, assim como a latência e as restrições de hardware, evidenciam a necessidade de aprimoramentos antes de sua aplicação em contextos educacionais. A avaliação possui caráter técnico e exploratório, não constituindo validação clínica ou pedagógica formal.
 
 ## Privacidade e armazenamento
 
@@ -946,11 +1019,11 @@ A aplicação não utiliza prontuários hospitalares reais ou bases de dados con
 
 Os nomes atribuídos aos pacientes são compostos a partir de listas de prenomes e sobrenomes, podendo apresentar coincidências com nomes de pessoas reais.
 
-As inferências são executadas localmente por meio do Ollama, sem necessidade de encaminhar os prontuários ou as entrevistas a serviços externos de inferência.
+As inferências da persona e do tutor são executadas localmente por meio do Ollama, sem necessidade de encaminhar os prontuários ou as entrevistas a serviços externos de inferência. Na avaliação experimental, o ChatGPT foi utilizado predominantemente como entrevistador externo, não como componente da arquitetura local.
 
 Os registros produzidos são armazenados localmente no diretório `registros/`.
 
-Esse diretório, assim como os pesos dos modelos, ambientes virtuais e configurações privadas, é excluído do versionamento por meio do arquivo `.gitignore`.
+Esse diretório, assim como os pesos dos modelos, ambientes virtuais e configurações privadas, é excluído do versionamento por meio do arquivo `.gitignore`. Os registros históricos da pesquisa e o notebook de análise não são distribuídos neste repositório.
 
 A interface web é destinada à utilização local e individual. A aplicação não foi desenvolvida como um serviço público ou multiusuário.
 
@@ -964,16 +1037,19 @@ Entre suas principais limitações, destacam-se:
 
 - Possibilidade de geração de informações ausentes ou contraditórias em relação ao prontuário sintético.
 - Possibilidade de transformação de informações desconhecidas em negativas.
-- Possibilidade de quebra de personagem durante a entrevista.
+- Possibilidade de quebra de personagem durante a entrevista e vulnerabilidade a instruções conflitantes.
 - Aderência variável dos modelos ao perfil comunicativo atribuído.
 - Ausência de mecanismos automatizados de validação semântica das respostas.
 - Possibilidade de inconsistências entre as duas etapas do tutor.
 - Possibilidade de classificações diagnósticas incorretas e questionamentos inadequados.
 - Dependência da capacidade dos modelos de seguir instruções textuais.
 - Limitações associadas ao tamanho da janela de contexto.
-- Dependência dos recursos computacionais disponíveis.
+- Dependência dos recursos computacionais disponíveis e latência da devolutiva.
 - Ausência de garantia de reprodução determinística dos casos e respostas.
-- Ausência de avaliação formal da eficácia educacional.
+- Caráter unidirecional da devolutiva, sem implementação de um diálogo socrático interativo.
+- Quantidade reduzida de sessões e heterogeneidade das condições experimentais.
+- Utilização predominante de inteligência artificial no papel de entrevistador durante a avaliação.
+- Ausência de avaliação formal da eficácia educacional junto a estudantes.
 - Ausência de validação clínica formal dos casos gerados e das devolutivas produzidas.
 
 As referências utilizadas na construção dos catálogos não constituem uma base de conhecimento consultada diretamente pelo tutor durante a inferência.
@@ -984,11 +1060,23 @@ O diagnóstico de referência corresponde à condição clínica utilizada na co
 
 O sistema não substitui profissionais de saúde e não deve ser utilizado para orientar decisões assistenciais.
 
+## Trabalhos futuros
+
+A arquitetura desenvolvida constitui uma base tecnológica para a continuidade do projeto de pesquisa. Entre as perspectivas de investigação, destacam-se:
+
+- Implementação de mecanismos complementares de controle e verificação das respostas dos modelos.
+- Aprimoramento da representação dos pacientes sintéticos e expansão dos catálogos para outras condições clínicas e especialidades médicas.
+- Implementação de um tutor capaz de estabelecer uma interação reflexiva e adaptativa com o estudante, contemplando a natureza dialógica do método socrático.
+- Experimentação de outros modelos de linguagem e configurações de hardware, incluindo testes comparativos sob condições mais controladas.
+- Validação dos casos clínicos e das devolutivas com profissionais da saúde e avaliação da eficácia pedagógica da ferramenta junto a estudantes.
+
 ## Contexto acadêmico
 
 **Trabalho:** Arquitetura de IA Local para Simulação de Casos Clínicos Baseados em Protocolos por Geração Combinatória.
 
-**Autor:** Matheus Castilhos.
+**Autor:** Matheus Seabra de Castilhos.
+
+**Orientadora:** Profa. Dra. Ana Trindade Winck.
 
 **Curso:** Bacharelado em Informática Biomédica.
 
@@ -996,9 +1084,9 @@ O sistema não substitui profissionais de saúde e não deve ser utilizado para 
 
 **Ano:** 2026.
 
-O projeto investiga a viabilidade técnica da integração entre geração combinatória de pacientes sintéticos, modelos de linguagem executados localmente e estratégias de devolutiva educacional fundamentadas no método socrático.
+O projeto investiga a viabilidade técnica da integração entre geração combinatória de pacientes sintéticos, modelos de linguagem executados localmente e estratégias de devolutiva educacional fundamentadas no método socrático, estando vinculado a um projeto de pesquisa do Hospital de Clínicas de Porto Alegre voltado à inovação na educação médica.
 
-A implementação disponibilizada neste repositório constitui material complementar ao trabalho acadêmico e busca contribuir para a transparência, a análise e a reprodução do procedimento experimental.
+A implementação disponibilizada neste repositório constitui material complementar ao trabalho acadêmico e busca contribuir para a transparência, a reprodução da arquitetura e a continuidade de seu desenvolvimento.
 
 ## Como citar
 
